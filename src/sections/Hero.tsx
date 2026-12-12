@@ -68,7 +68,7 @@ export default function Hero() {
           >
             <div className="h-28 w-28 overflow-hidden rounded-full bg-gradient-to-br from-electric-500 to-electric-800 sm:h-32 sm:w-32">
               <img
-                src="/images/932201295_1484577637075002_5435330119423306166_n.jpg"
+                src="/images/https://i.ibb.co/GfZx1dR5/932201295-1484577637075002-5435330119423306166-n.jpg"
                 alt="Mr. DIA'A E."
                 loading="eager"
                 className="h-full w-full object-cover"
