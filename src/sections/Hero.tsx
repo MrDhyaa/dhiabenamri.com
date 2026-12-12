@@ -1,8 +1,6 @@
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { SiMedium } from 'react-icons/si';
-
 import {
   Github,
   Linkedin,
