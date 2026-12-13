@@ -52,7 +52,7 @@ function formatDate(iso: string | null, lang: string): string {
 
 export default function Home() {
   const { t, i18n } = useTranslation();
-  const featured = projects.slice(0, 4);
+  const featured = projects.slice(0, 2);
   const [latestPosts, setLatestPosts] = useState<BlogPost[]>([]);
 
   useEffect(() => {
@@ -136,7 +136,7 @@ export default function Home() {
 
       {/* Latest blog posts preview */}
       {latestPosts.length > 0 && (
-        <section className="section-pad relative py-20 sm:py-24">
+        <section className="section-pad relative bg-ink-900/40 py-20 sm:py-24">
           <div className="container-wide">
             <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
               <SectionHeading
@@ -221,7 +221,7 @@ export default function Home() {
       )}
 
       {/* Services preview */}
-      <section className="section-pad relative bg-ink-900/40 py-20 sm:py-28">
+      <section className="section-pad relative py-20 sm:py-28">
         <div className="container-wide">
           <SectionHeading
             eyebrow={t('home.servicesEyebrow')}
