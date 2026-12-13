@@ -16,6 +16,8 @@ export interface BlogPost {
   published: boolean;
   views: number;
   claps?: number;
+  cover_image?: string | null;
+  tags?: string[];
   rating_sum?: number;
   rating_count?: number;
   created_at: string;
@@ -87,6 +89,8 @@ export async function adminUpsertPost(
     content_md: string;
     lang: string;
     published: boolean;
+    cover_image?: string | null;
+    tags?: string[];
   },
 ): Promise<BlogPost> {
   const { data, error } = await supabase.rpc('admin_upsert_post', {
@@ -97,9 +101,23 @@ export async function adminUpsertPost(
     p_content_md: post.content_md,
     p_lang: post.lang,
     p_published: post.published,
+    p_cover_image: post.cover_image ?? null,
+    p_tags: post.tags ?? [],
   });
   if (error) throw error;
   return data as BlogPost;
+}
+
+export async function uploadBlogImage(file: File): Promise<string> {
+  const ext = file.name.split('.').pop()?.toLowerCase() || 'png';
+  const filePath = `covers/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const { error } = await supabase.storage.from('blog-images').upload(filePath, file, {
+    cacheControl: '3600',
+    upsert: false,
+  });
+  if (error) throw error;
+  const { data } = supabase.storage.from('blog-images').getPublicUrl(filePath);
+  return data.publicUrl;
 }
 
 export async function adminDeletePost(password: string, id: string): Promise<void> {
@@ -119,7 +137,7 @@ export async function fetchAnalytics(password: string): Promise<AnalyticsData> {
 export async function fetchPublishedPosts(lang?: string): Promise<BlogPost[]> {
   let query = supabase
     .from('blog_posts')
-    .select('id, slug, title, lang, views, claps, published_at, content_md')
+    .select('id, slug, title, lang, views, claps, cover_image, tags, published_at, content_md')
     .eq('published', true)
     .order('published_at', { ascending: false });
   if (lang) query = query.eq('lang', lang);
