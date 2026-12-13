@@ -39,7 +39,7 @@ const LANG_LABEL: Record<string, string> = {
 const UI_COPY = {
   ar: {
     byLabel: 'بقلم:',
-    clapLabel: 'تصفيق',
+    clapLabel: 'أعجبني',
     clappedThanks: 'شكراً لإعجابك!',
     share: 'مشاركة',
     copied: 'تم نسخ الرابط!',
