@@ -10,17 +10,17 @@
     "faq": "FAQ",
     "hireMe": "Hire Me"
   },
- "hero": {
-  "fullName": "Anouar Dia'a Eddine",
-  "profession1": "Designer",
-  "profession2": "Developer",
-  "profession3": "Blogger",
-  "bio": "I craft brands, websites, and digital experiences for ambitious companies. Founder of a creative studio where design meets engineering — building work that feels inevitable, premium, and unmistakably yours.",
-  "cta": "Hire Me",
-  "ctaSecondary": "View Portfolio",
-  "ctaContact": "Contact",
-  "scrollText": "Scroll to explore"
-},
+  "hero": {
+    "fullName": "Anouar Dia'a Eddine",
+    "profession1": "Designer",
+    "profession2": "Developer",
+    "profession3": "Blogger",
+    "bio": "I craft brands, websites, and digital experiences for ambitious companies. Founder of a creative studio where design meets engineering — building work that feels inevitable, premium, and unmistakably yours.",
+    "cta": "Hire Me",
+    "ctaSecondary": "View Portfolio",
+    "ctaContact": "Contact",
+    "scrollText": "Scroll to explore"
+  },
   "home": {
     "featuredTitle": "Selected work, built to be remembered",
     "featuredEyebrow": "Portfolio",
@@ -95,6 +95,8 @@
     "message": "Message",
     "send": "Send Message",
     "sent": "Message sent",
+    "required": "Required",
+    "invalidEmail": "Invalid email",
     "namePlaceholder": "Jane Doe",
     "emailPlaceholder": "jane@company.com",
     "messagePlaceholder": "Tell me about your project...",
@@ -115,7 +117,302 @@
   "faq": {
     "eyebrow": "FAQ",
     "title": "Questions, answered",
-    "desc": "Everything you need to know before we work together."
+    "desc": "Everything you need to know before we work together.",
+    "items": [
+      {
+        "q": "What services do you offer?",
+        "a": "Graphic design, brand identity, web development, UI/UX design, and marketing design — all under one roof."
+      },
+      {
+        "q": "How long does a typical project take?",
+        "a": "A brand identity takes 2–4 weeks; a full website takes 4–8 weeks depending on scope and complexity."
+      },
+      {
+        "q": "What is your pricing model?",
+        "a": "Fixed-scope project pricing with clear milestones. After a discovery call, you receive a detailed proposal with transparent costs."
+      },
+      {
+        "q": "Do you work with clients remotely?",
+        "a": "Yes — I work with clients worldwide. Communication happens through Slack, email, and scheduled video calls."
+      },
+      {
+        "q": "Do you offer ongoing support after launch?",
+        "a": "Yes, I offer retainer agreements for ongoing design, development, and optimization support."
+      },
+      {
+        "q": "Can you work with my existing brand guidelines?",
+        "a": "Absolutely. I can work within existing systems or help evolve them — whichever serves the project best."
+      }
+    ]
+  },
+  "projects": {
+    "categories": {
+      "all": "All",
+      "web": "Web Development",
+      "editorial": "Editorial Design",
+      "brand": "Brand Identity",
+      "marketing": "Marketing Design"
+    },
+    "client": "Client",
+    "role": "Role",
+    "year": "Year",
+    "items": {
+      "hps71": {
+        "title": "HPS71 — Plomberie, Chauffage & Climatisation",
+        "description": "Design and development of a modern, responsive website for a professional company specializing in plumbing, heating, and air conditioning services.",
+        "role": "Web Design & Front-End Development"
+      },
+      "shahinaz-magazine": {
+        "title": "Shahinaz Magazine",
+        "description": "A complete magazine project designed from concept to final publication, covering content, editorial structure, layout, typography, and visual direction.",
+        "role": "Editorial Designer & Content Writer"
+      },
+      "helix-studio": {
+        "title": "Helix Studio",
+        "description": "Award-style agency site with scroll-driven storytelling, magnetic interactions, and buttery motion.",
+        "role": "Designer & Developer"
+      },
+      "pulse-analytics": {
+        "title": "Pulse Analytics",
+        "description": "A high-converting SaaS landing page with interactive product demos and animated metrics.",
+        "role": "Front-end Developer"
+      },
+      "atlas-coffee": {
+        "title": "Atlas Coffee",
+        "description": "Premium coffee packaging system with regional storytelling and sustainable materials.",
+        "role": "Packaging Designer"
+      },
+      "drift-social": {
+        "title": "Drift Social",
+        "description": "A 90-day social content system that grew engagement 4x with a cohesive visual language.",
+        "role": "Marketing Designer"
+      }
+    }
+  },
+  "servicesData": {
+    "whatsIncluded": "What's included",
+    "items": {
+      "graphic": {
+        "title": "Graphic Design",
+        "description": "Visual systems, posters, and collateral crafted with precision and intent.",
+        "includes": [
+          "Posters & flyers",
+          "Print design",
+          "Social media graphics",
+          "Visual systems"
+        ]
+      },
+      "brand": {
+        "title": "Brand Identity",
+        "description": "End-to-end identity systems — voice, visuals, and guidelines.",
+        "includes": [
+          "Logo design",
+          "Brand guidelines",
+          "Color & typography",
+          "Visual language"
+        ]
+      },
+      "web": {
+        "title": "Web Development",
+        "description": "Fast, accessible, production-grade sites built with modern tooling.",
+        "includes": [
+          "React websites",
+          "Landing pages",
+          "Business websites",
+          "Performance & SEO"
+        ]
+      },
+      "uiux": {
+        "title": "UI/UX Design",
+        "description": "Research-led interfaces with thoughtful, usable flows.",
+        "includes": [
+          "User research",
+          "Wireframing",
+          "Prototyping",
+          "Design systems"
+        ]
+      },
+      "marketing": {
+        "title": "Marketing Design",
+        "description": "Full-funnel campaigns across paid, social, and email channels.",
+        "includes": [
+          "Social media design",
+          "Ad creatives",
+          "Email design",
+          "Campaign systems"
+        ]
+      }
+    }
+  },
+  "cvData": {
+    "experience": [
+      {
+        "role": "Founder & Creative Director",
+        "company": "MrDYAN Studio",
+        "description": "Founded a digital creative agency serving 40+ clients worldwide across branding, web, and growth."
+      },
+      {
+        "role": "Senior Web Developer",
+        "company": "Lumen Labs",
+        "description": "Led front-end architecture for enterprise dashboards and shipped 25+ React applications."
+      },
+      {
+        "role": "UI/UX Designer",
+        "company": "Northwind Agency",
+        "description": "Designed research-led interfaces for fintech and healthtech products with a focus on usability."
+      },
+      {
+        "role": "Graphic Designer",
+        "company": "Studio Mono",
+        "description": "Crafted brand identities, packaging, and print systems for lifestyle and hospitality brands."
+      }
+    ],
+    "education": [
+      {
+        "degree": "B.A. Graphic Design",
+        "school": "School of Visual Arts",
+        "description": "Specialized in brand systems and interactive design."
+      },
+      {
+        "degree": "Full-Stack Web Development Bootcamp",
+        "school": "Le Wagon",
+        "description": "Intensive program in React, Node.js, and modern front-end engineering."
+      }
+    ],
+    "skillCategories": {
+      "design": "Design",
+      "development": "Development",
+      "marketing": "Marketing"
+    },
+    "languages": [
+      {
+        "name": "Arabic",
+        "level": "Native"
+      },
+      {
+        "name": "English",
+        "level": "Fluent"
+      },
+      {
+        "name": "French",
+        "level": "Professional"
+      }
+    ],
+    "certificates": [
+      {
+        "name": "Google UX Design Certificate",
+        "issuer": "Google"
+      },
+      {
+        "name": "Meta Front-End Developer",
+        "issuer": "Meta"
+      },
+      {
+        "name": "Advanced React & Redux",
+        "issuer": "Frontend Masters"
+      },
+      {
+        "name": "Brand Strategy Masterclass",
+        "issuer": "Domestika"
+      }
+    ],
+    "skills": {
+      "seo": "SEO",
+      "digital": "Digital Marketing"
+    },
+    "periods": [
+      "2021 — Present",
+      "2019 — 2021",
+      "2017 — 2019",
+      "2015 — 2017",
+      "2013 — 2017",
+      "2018"
+    ]
+  },
+  "timelineData": {
+    "items": [
+      {
+        "title": "Started Graphic Design",
+        "subtitle": "School of Visual Arts",
+        "description": "Began formal training in brand systems and interactive design."
+      },
+      {
+        "title": "First Studio Role",
+        "subtitle": "Studio Mono",
+        "description": "Crafted brand identities and print systems for lifestyle brands."
+      },
+      {
+        "title": "UI/UX Designer",
+        "subtitle": "Northwind Agency",
+        "description": "Designed research-led interfaces for fintech and healthtech products."
+      },
+      {
+        "title": "Full-Stack Bootcamp",
+        "subtitle": "Le Wagon",
+        "description": "Intensive program in React, Node.js, and modern front-end engineering."
+      },
+      {
+        "title": "Senior Web Developer",
+        "subtitle": "Lumen Labs",
+        "description": "Led front-end architecture for enterprise dashboards; shipped 25+ React apps."
+      },
+      {
+        "title": "Founded MrDYAN Studio",
+        "subtitle": "Creative Agency",
+        "description": "Launched a digital creative agency serving clients worldwide."
+      },
+      {
+        "title": "Awwwards Honorable Mention",
+        "subtitle": "Helix Studio",
+        "description": "Recognized for scroll-driven storytelling and motion design."
+      },
+      {
+        "title": "40+ Clients Worldwide",
+        "subtitle": "Milestone",
+        "description": "Crossed 40 clients across branding, web, and growth engagements."
+      }
+    ]
+  },
+  "beyondData": {
+    "hobbies": {
+      "photography": "Photography",
+      "music": "Music production",
+      "coffee": "Specialty coffee",
+      "reading": "Reading",
+      "gamedesign": "Game design",
+      "travel": "Travel"
+    },
+    "workflow": [
+      "Morning: deep work — design & dev blocks",
+      "Afternoon: client calls & reviews",
+      "Evening: learning, side projects, reading",
+      "Weekly: retro, planning, and tooling audits"
+    ],
+    "inspiration": [
+      "Dieter Rams — less but better",
+      "Massimo Vignelli — timeless discipline",
+      "Linear & Framer — modern product craft",
+      "Nature — patterns, rhythm, restraint"
+    ],
+    "facts": [
+      "Coffee-to-code ratio: roughly 1:1",
+      "Have shipped sites on 4 continents",
+      "Design in silence, code with lo-fi",
+      "Collect vintage typographic specimens"
+    ],
+    "goals": [
+      "Launch a design tool for founders",
+      "Speak at a major design conference",
+      "Mentor 100 designers by 2026",
+      "Open-source a motion component library"
+    ],
+    "workspaceTitle": "The workspace",
+    "workspaceDesc": "Where the work happens — calm, focused, minimal."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "desc": "The page you are looking for does not exist.",
+    "back": "Back home"
   },
   "footer": {
     "rights": "All rights reserved.",

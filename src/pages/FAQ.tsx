@@ -5,36 +5,15 @@ import { useTranslation } from 'react-i18next';
 import SectionHeading from '../components/SectionHeading';
 import Reveal from '../components/Reveal';
 
-const faqs = [
-  {
-    q: 'What services do you offer?',
-    a: 'Graphic design, brand identity, web development, UI/UX design, and marketing design — all under one roof.',
-  },
-  {
-    q: 'How long does a typical project take?',
-    a: 'A brand identity takes 2–4 weeks; a full website takes 4–8 weeks depending on scope and complexity.',
-  },
-  {
-    q: 'What is your pricing model?',
-    a: 'Fixed-scope project pricing with clear milestones. After a discovery call, you receive a detailed proposal with transparent costs.',
-  },
-  {
-    q: 'Do you work with clients remotely?',
-    a: 'Yes — I work with clients worldwide. Communication happens through Slack, email, and scheduled video calls.',
-  },
-  {
-    q: 'Do you offer ongoing support after launch?',
-    a: 'Yes, I offer retainer agreements for ongoing design, development, and optimization support.',
-  },
-  {
-    q: 'Can you work with my existing brand guidelines?',
-    a: 'Absolutely. I can work within existing systems or help evolve them — whichever serves the project best.',
-  },
-];
+interface FaqItem {
+  q: string;
+  a: string;
+}
 
 export default function FAQ() {
   const { t } = useTranslation();
   const [open, setOpen] = useState<number | null>(0);
+  const faqs: FaqItem[] = t('faq.items', { returnObjects: true });
 
   return (
     <section className="section-pad relative py-24 pt-32 sm:py-32">

@@ -47,19 +47,21 @@ export default function Home() {
                     <div className="relative aspect-[16/10] overflow-hidden">
                       <img
                         src={p.image}
-                        alt={p.title}
+                        alt={t(`projects.items.${p.slug}.title`)}
                         loading="lazy"
                         className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/40 to-transparent" />
                       <span className="absolute left-4 top-4 rounded-full border border-white/10 bg-ink-950/60 px-3 py-1 text-xs font-medium text-electric-300 backdrop-blur-md">
-                        {p.category}
+                        {t(`projects.categories.${p.categoryKey}`)}
                       </span>
                     </div>
                     <div className="p-6">
-                      <h3 className="font-display text-xl font-bold">{p.title}</h3>
+                      <h3 className="font-display text-xl font-bold">
+                        {t(`projects.items.${p.slug}.title`)}
+                      </h3>
                       <p className="mt-2 text-sm leading-relaxed text-ink-200">
-                        {p.description}
+                        {t(`projects.items.${p.slug}.description`)}
                       </p>
                       <div className="mt-4 flex flex-wrap gap-1.5">
                         {p.tags.map((tag) => (
@@ -90,7 +92,7 @@ export default function Home() {
           />
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {services.slice(0, 6).map((s, i) => (
-              <Reveal key={s.title} delay={(i % 3) * 0.08}>
+              <Reveal key={s.key} delay={(i % 3) * 0.08}>
                 <motion.div
                   whileHover={{ y: -6 }}
                   className="group h-full rounded-3xl border border-white/[0.06] bg-white/[0.02] p-7 backdrop-blur-md transition-colors hover:border-electric-500/30"
@@ -98,9 +100,11 @@ export default function Home() {
                   <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-electric-500/15 to-electric-700/10 text-electric-300 ring-1 ring-inset ring-white/10 transition-all duration-500 group-hover:shadow-glow-sm">
                     <s.icon size={24} strokeWidth={1.75} />
                   </div>
-                  <h3 className="mt-5 font-display text-xl font-bold">{s.title}</h3>
+                  <h3 className="mt-5 font-display text-xl font-bold">
+                    {t(`servicesData.items.${s.key}.title`)}
+                  </h3>
                   <p className="mt-2 text-sm leading-relaxed text-ink-200">
-                    {s.description}
+                    {t(`servicesData.items.${s.key}.description`)}
                   </p>
                 </motion.div>
               </Reveal>

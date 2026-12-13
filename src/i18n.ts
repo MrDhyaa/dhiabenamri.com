@@ -12,6 +12,15 @@ const getInitialLang = (): string => {
   if (typeof window === 'undefined') return 'en';
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved && (SUPPORTED_LANGS as readonly string[]).includes(saved)) return saved;
+
+  const candidates = typeof navigator !== 'undefined'
+    ? [...(navigator.languages ?? []), navigator.language]
+    : [];
+  for (const candidate of candidates) {
+    if (!candidate) continue;
+    const base = candidate.toLowerCase().split('-')[0];
+    if ((SUPPORTED_LANGS as readonly string[]).includes(base)) return base;
+  }
   return 'en';
 };
 

@@ -7,12 +7,11 @@ import SectionHeading from '../components/SectionHeading';
 import Reveal from '../components/Reveal';
 import { projects } from '../data/projects';
 
-const categories = ['All', ...Array.from(new Set(projects.map((p) => p.category)))];
-
 export default function Portfolio() {
   const { t } = useTranslation();
-  const [active, setActive] = useState('All');
-  const filtered = active === 'All' ? projects : projects.filter((p) => p.category === active);
+  const [active, setActive] = useState('all');
+  const filtered =
+    active === 'all' ? projects : projects.filter((p) => p.categoryKey === active);
 
   return (
     <section className="section-pad relative py-24 pt-32 sm:py-32">
@@ -25,7 +24,7 @@ export default function Portfolio() {
 
         <Reveal delay={0.1}>
           <div className="mt-10 flex flex-wrap justify-center gap-2">
-            {categories.map((c) => (
+            {['all', 'web', 'editorial', 'brand', 'marketing'].map((c) => (
               <button
                 key={c}
                 type="button"
@@ -36,7 +35,7 @@ export default function Portfolio() {
                     : 'border border-white/10 bg-white/[0.03] text-ink-200 hover:text-white'
                 }`}
               >
-                {c}
+                {t(`projects.categories.${c}`)}
               </button>
             ))}
           </div>
@@ -58,18 +57,22 @@ export default function Portfolio() {
                   <div className="relative aspect-[16/10] overflow-hidden">
                     <img
                       src={p.image}
-                      alt={p.title}
+                      alt={t(`projects.items.${p.slug}.title`)}
                       loading="lazy"
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/40 to-transparent" />
                     <span className="absolute left-4 top-4 rounded-full border border-white/10 bg-ink-950/60 px-3 py-1 text-xs font-medium text-electric-300 backdrop-blur-md">
-                      {p.category}
+                      {t(`projects.categories.${p.categoryKey}`)}
                     </span>
                   </div>
                   <div className="p-6">
-                    <h3 className="font-display text-xl font-bold">{p.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-ink-200">{p.description}</p>
+                    <h3 className="font-display text-xl font-bold">
+                      {t(`projects.items.${p.slug}.title`)}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-ink-200">
+                      {t(`projects.items.${p.slug}.description`)}
+                    </p>
                     <div className="mt-4 flex flex-wrap gap-1.5">
                       {p.tags.map((tag) => (
                         <span

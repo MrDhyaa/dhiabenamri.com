@@ -10,9 +10,8 @@
     "faq": "FAQ",
     "hireMe": "Engagez-moi"
   },
- "hero": {
-  "name": "Anouar Dia'a Eddine",
-    "roles": "Designer · Développeur · Fondateur",
+  "hero": {
+    "fullName": "Anouar Dia'a Eddine",
     "profession1": "Graphiste",
     "profession2": "Développeur",
     "profession3": "Fondateur",
@@ -96,6 +95,8 @@
     "message": "Message",
     "send": "Envoyer le message",
     "sent": "Message envoyé",
+    "required": "Champ requis",
+    "invalidEmail": "Email invalide",
     "namePlaceholder": "Jane Doe",
     "emailPlaceholder": "jane@company.com",
     "messagePlaceholder": "Parlez-moi de votre projet...",
@@ -116,7 +117,302 @@
   "faq": {
     "eyebrow": "FAQ",
     "title": "Questions, réponses",
-    "desc": "Tout ce qu'il faut savoir avant de collaborer."
+    "desc": "Tout ce qu'il faut savoir avant de collaborer.",
+    "items": [
+      {
+        "q": "Quels services proposez-vous ?",
+        "a": "Design graphique, identité de marque, développement web, design UI/UX et design marketing — le tout sous un même toit."
+      },
+      {
+        "q": "Combien de temps dure un projet type ?",
+        "a": "Une identité de marque prend 2 à 4 semaines ; un site web complet prend 4 à 8 semaines selon le périmètre et la complexité."
+      },
+      {
+        "q": "Quel est votre modèle tarifaire ?",
+        "a": "Une tarification au forfait avec des jalons clairs. Après un appel de découverte, vous recevez une proposition détaillée avec des coûts transparents."
+      },
+      {
+        "q": "Travaillez-vous à distance avec vos clients ?",
+        "a": "Oui — je travaille avec des clients du monde entier. Les échanges se font via Slack, e-mail et appels vidéo planifiés."
+      },
+      {
+        "q": "Proposez-vous un suivi après le lancement ?",
+        "a": "Oui, je propose des contrats de maintenance pour un accompagnement continu en design, développement et optimisation."
+      },
+      {
+        "q": "Pouvez-vous travailler avec mes chartes graphiques existantes ?",
+        "a": "Absolument. Je peux m'appuyer sur les systèmes existants ou les faire évoluer — selon ce qui sert le mieux le projet."
+      }
+    ]
+  },
+  "projects": {
+    "categories": {
+      "all": "Tous",
+      "web": "Développement Web",
+      "editorial": "Design Éditorial",
+      "brand": "Identité de Marque",
+      "marketing": "Design Marketing"
+    },
+    "client": "Client",
+    "role": "Rôle",
+    "year": "Année",
+    "items": {
+      "hps71": {
+        "title": "HPS71 — Plomberie, Chauffage & Climatisation",
+        "description": "Conception et développement d'un site web moderne et responsive pour une entreprise spécialisée en plomberie, chauffage et climatisation.",
+        "role": "Design web & développement front-end"
+      },
+      "shahinaz-magazine": {
+        "title": "Shahinaz Magazine",
+        "description": "Un projet de magazine complet, de la conception à la publication finale : contenu, structure éditoriale, mise en page, typographie et direction artistique.",
+        "role": "Designer éditorial & rédacteur de contenu"
+      },
+      "helix-studio": {
+        "title": "Helix Studio",
+        "description": "Site d'agence primé avec narration au défilement, interactions magnétiques et animations fluides.",
+        "role": "Designer & développeur"
+      },
+      "pulse-analytics": {
+        "title": "Pulse Analytics",
+        "description": "Une landing page SaaS à forte conversion avec démos produit interactives et métriques animées.",
+        "role": "Développeur front-end"
+      },
+      "atlas-coffee": {
+        "title": "Atlas Coffee",
+        "description": "Système de packaging de café premium avec un storytelling régional et des matériaux durables.",
+        "role": "Designer packaging"
+      },
+      "drift-social": {
+        "title": "Drift Social",
+        "description": "Un système de contenu social de 90 jours qui a multiplié l'engagement par 4 avec un langage visuel cohérent.",
+        "role": "Designer marketing"
+      }
+    }
+  },
+  "servicesData": {
+    "whatsIncluded": "Ce qui est inclus",
+    "items": {
+      "graphic": {
+        "title": "Design Graphique",
+        "description": "Systèmes visuels, affiches et supports conçus avec précision et intention.",
+        "includes": [
+          "Affiches & flyers",
+          "Design print",
+          "Visuels réseaux sociaux",
+          "Systèmes visuels"
+        ]
+      },
+      "brand": {
+        "title": "Identité de Marque",
+        "description": "Des systèmes d'identité complets — voix, visuels et guidelines.",
+        "includes": [
+          "Création de logo",
+          "Charte graphique",
+          "Couleurs & typographie",
+          "Langage visuel"
+        ]
+      },
+      "web": {
+        "title": "Développement Web",
+        "description": "Sites rapides, accessibles et prêts pour la production, construits avec des outils modernes.",
+        "includes": [
+          "Sites React",
+          "Landing pages",
+          "Sites vitrines",
+          "Performance & SEO"
+        ]
+      },
+      "uiux": {
+        "title": "Design UI/UX",
+        "description": "Interfaces guidées par la recherche, avec des parcours réfléchis et utilisables.",
+        "includes": [
+          "Recherche utilisateur",
+          "Wireframing",
+          "Prototypage",
+          "Design systems"
+        ]
+      },
+      "marketing": {
+        "title": "Design Marketing",
+        "description": "Campagnes full-funnel sur les canaux paid, social et e-mail.",
+        "includes": [
+          "Design réseaux sociaux",
+          "Visuels publicitaires",
+          "Design d'e-mails",
+          "Systèmes de campagne"
+        ]
+      }
+    }
+  },
+  "cvData": {
+    "experience": [
+      {
+        "role": "Fondateur & Directeur de création",
+        "company": "MrDYAN Studio",
+        "description": "Fondation d'une agence créative numérique au service de plus de 40 clients dans le monde, en branding, web et croissance."
+      },
+      {
+        "role": "Développeur Web Senior",
+        "company": "Lumen Labs",
+        "description": "Direction de l'architecture front-end de tableaux de bord d'entreprise et livraison de plus de 25 applications React."
+      },
+      {
+        "role": "Designer UI/UX",
+        "company": "Northwind Agency",
+        "description": "Conception d'interfaces guidées par la recherche pour des produits fintech et healthtech, avec un focus sur l'utilisabilité."
+      },
+      {
+        "role": "Designer Graphique",
+        "company": "Studio Mono",
+        "description": "Création d'identités de marque, de packagings et de systèmes print pour des marques lifestyle et hôtellerie."
+      }
+    ],
+    "education": [
+      {
+        "degree": "Licence en Design Graphique",
+        "school": "School of Visual Arts",
+        "description": "Spécialisation en systèmes de marque et design interactif."
+      },
+      {
+        "degree": "Bootcamp Développement Web Full-Stack",
+        "school": "Le Wagon",
+        "description": "Programme intensif en React, Node.js et ingénierie front-end moderne."
+      }
+    ],
+    "skillCategories": {
+      "design": "Design",
+      "development": "Développement",
+      "marketing": "Marketing"
+    },
+    "languages": [
+      {
+        "name": "Arabe",
+        "level": "Langue maternelle"
+      },
+      {
+        "name": "Anglais",
+        "level": "Courant"
+      },
+      {
+        "name": "Français",
+        "level": "Professionnel"
+      }
+    ],
+    "certificates": [
+      {
+        "name": "Certificat Google UX Design",
+        "issuer": "Google"
+      },
+      {
+        "name": "Développeur Front-End Meta",
+        "issuer": "Meta"
+      },
+      {
+        "name": "React & Redux Avancés",
+        "issuer": "Frontend Masters"
+      },
+      {
+        "name": "Masterclass Stratégie de Marque",
+        "issuer": "Domestika"
+      }
+    ],
+    "skills": {
+      "seo": "SEO",
+      "digital": "Marketing digital"
+    },
+    "periods": [
+      "2021 — Aujourd'hui",
+      "2019 — 2021",
+      "2017 — 2019",
+      "2015 — 2017",
+      "2013 — 2017",
+      "2018"
+    ]
+  },
+  "timelineData": {
+    "items": [
+      {
+        "title": "Début du design graphique",
+        "subtitle": "School of Visual Arts",
+        "description": "Début de la formation formelle aux systèmes de marque et au design interactif."
+      },
+      {
+        "title": "Premier rôle en studio",
+        "subtitle": "Studio Mono",
+        "description": "Création d'identités de marque et de systèmes print pour des marques lifestyle."
+      },
+      {
+        "title": "Designer UI/UX",
+        "subtitle": "Northwind Agency",
+        "description": "Conception d'interfaces guidées par la recherche pour des produits fintech et healthtech."
+      },
+      {
+        "title": "Bootcamp Full-Stack",
+        "subtitle": "Le Wagon",
+        "description": "Programme intensif en React, Node.js et ingénierie front-end moderne."
+      },
+      {
+        "title": "Développeur Web Senior",
+        "subtitle": "Lumen Labs",
+        "description": "Direction de l'architecture front-end de tableaux de bord d'entreprise ; plus de 25 applications React livrées."
+      },
+      {
+        "title": "Fondation de MrDYAN Studio",
+        "subtitle": "Agence créative",
+        "description": "Lancement d'une agence créative numérique au service de clients dans le monde entier."
+      },
+      {
+        "title": "Mention honorable Awwwards",
+        "subtitle": "Helix Studio",
+        "description": "Reconnaissance pour la narration au défilement et le design d'animation."
+      },
+      {
+        "title": "Plus de 40 clients dans le monde",
+        "subtitle": "Jalon",
+        "description": "Plus de 40 clients accompagnés en branding, web et croissance."
+      }
+    ]
+  },
+  "beyondData": {
+    "hobbies": {
+      "photography": "Photographie",
+      "music": "Production musicale",
+      "coffee": "Café de spécialité",
+      "reading": "Lecture",
+      "gamedesign": "Game design",
+      "travel": "Voyage"
+    },
+    "workflow": [
+      "Matin : travail profond — design & dev",
+      "Après-midi : appels clients & revues",
+      "Soir : apprentissage, projets perso, lecture",
+      "Hebdomadaire : rétrospective, planification, audits d'outils"
+    ],
+    "inspiration": [
+      "Dieter Rams — moins mais mieux",
+      "Massimo Vignelli — discipline intemporelle",
+      "Linear & Framer — le craft produit moderne",
+      "La nature — motifs, rythme, sobriété"
+    ],
+    "facts": [
+      "Ratio café/code : environ 1:1",
+      "Des sites livrés sur 4 continents",
+      "Design dans le silence, code en lo-fi",
+      "Collectionne des spécimens typographiques vintage"
+    ],
+    "goals": [
+      "Lancer un outil de design pour fondateurs",
+      "Parler dans une grande conférence de design",
+      "Mentorer 100 designers d'ici 2026",
+      "Ouvrir une bibliothèque de composants d'animation"
+    ],
+    "workspaceTitle": "L'espace de travail",
+    "workspaceDesc": "Là où le travail se fait — calme, concentré, minimaliste."
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "desc": "La page que vous recherchez n'existe pas.",
+    "back": "Retour à l'accueil"
   },
   "footer": {
     "rights": "Tous droits réservés.",

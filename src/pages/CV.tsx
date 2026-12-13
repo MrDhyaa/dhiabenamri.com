@@ -3,8 +3,7 @@ import { Download, GraduationCap, Briefcase, Award, Languages as LangIcon } from
 import { useTranslation } from 'react-i18next';
 import SectionHeading from '../components/SectionHeading';
 import Reveal from '../components/Reveal';
-import { experiences, education } from '../data/experience';
-import { skillCategories, languages, certificates } from '../data/skills';
+import { experiences, education, skillCategories, certificates } from '../data/cv';
 
 export default function CV() {
   const { t } = useTranslation();
@@ -35,14 +34,18 @@ export default function CV() {
                 <h2 className="font-display text-xl font-bold">{t('cv.experience')}</h2>
               </div>
               <div className="mt-6 space-y-6">
-                {experiences.map((e) => (
-                  <div key={e.role + e.company} className="border-s border-white/10 ps-5">
+                {experiences.map((e, i) => (
+                  <div key={e.company + e.period} className="border-s border-white/10 ps-5">
                     <span className="font-mono text-xs uppercase tracking-wider text-electric-300">
-                      {e.period}
+                      {t(`cvData.periods.${i}`)}
                     </span>
-                    <h3 className="mt-1 font-display text-base font-bold">{e.role}</h3>
+                    <h3 className="mt-1 font-display text-base font-bold">
+                      {t(`cvData.experience.${i}.role`)}
+                    </h3>
                     <p className="text-sm text-ink-300">{e.company}</p>
-                    <p className="mt-2 text-sm leading-relaxed text-ink-200">{e.description}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-ink-200">
+                      {t(`cvData.experience.${i}.description`)}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -57,14 +60,18 @@ export default function CV() {
                 <h2 className="font-display text-xl font-bold">{t('cv.education')}</h2>
               </div>
               <div className="mt-6 space-y-6">
-                {education.map((e) => (
-                  <div key={e.degree + e.school} className="border-s border-white/10 ps-5">
+                {education.map((e, i) => (
+                  <div key={e.school + e.period} className="border-s border-white/10 ps-5">
                     <span className="font-mono text-xs uppercase tracking-wider text-electric-300">
-                      {e.period}
+                      {t(`cvData.periods.${i + 4}`)}
                     </span>
-                    <h3 className="mt-1 font-display text-base font-bold">{e.degree}</h3>
+                    <h3 className="mt-1 font-display text-base font-bold">
+                      {t(`cvData.education.${i}.degree`)}
+                    </h3>
                     <p className="text-sm text-ink-300">{e.school}</p>
-                    <p className="mt-2 text-sm leading-relaxed text-ink-200">{e.description}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-ink-200">
+                      {t(`cvData.education.${i}.description`)}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -75,16 +82,18 @@ export default function CV() {
         {/* Skills */}
         <div className="mt-8 grid gap-8 lg:grid-cols-3">
           {skillCategories.map((cat, ci) => (
-            <Reveal key={cat.name} delay={ci * 0.08}>
+            <Reveal key={cat.key} delay={ci * 0.08}>
               <div className="glass h-full rounded-3xl p-7">
                 <h3 className="font-display text-lg font-bold uppercase tracking-wider">
-                  {cat.name}
+                  {t(`cvData.skillCategories.${cat.key}`)}
                 </h3>
                 <div className="mt-6 space-y-5">
                   {cat.skills.map((s, i) => (
                     <div key={s.name}>
                       <div className="flex items-center justify-between text-sm">
-                        <span className="font-medium text-ink-100">{s.name}</span>
+                        <span className="font-medium text-ink-100">
+                          {'nameKey' in s ? t(`cvData.skills.${s.nameKey}`) : s.name}
+                        </span>
                         <span className="font-mono text-xs text-electric-300">{s.level}%</span>
                       </div>
                       <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/[0.05]">
@@ -113,16 +122,16 @@ export default function CV() {
                 <h2 className="font-display text-xl font-bold">{t('cv.languages')}</h2>
               </div>
               <div className="mt-6 space-y-5">
-                {languages.map((l, i) => (
-                  <div key={l.name}>
+                {(['ar', 'en', 'fr'] as const).map((lang, i) => (
+                  <div key={lang}>
                     <div className="flex items-center justify-between text-sm">
-                      <span className="font-medium text-ink-100">{l.name}</span>
-                      <span className="text-xs text-ink-300">{l.level}</span>
+                      <span className="font-medium text-ink-100">{t(`cvData.languages.${i}.name`)}</span>
+                      <span className="text-xs text-ink-300">{t(`cvData.languages.${i}.level`)}</span>
                     </div>
                     <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/[0.05]">
                       <motion.div
                         initial={{ width: 0 }}
-                        whileInView={{ width: `${l.percent}%` }}
+                        whileInView={{ width: `${[100, 92, 80][i]}%` }}
                         viewport={{ once: true, margin: '-60px' }}
                         transition={{ duration: 1.1, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
                         className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-electric-400"
@@ -141,16 +150,20 @@ export default function CV() {
                 <h2 className="font-display text-xl font-bold">{t('cv.certificates')}</h2>
               </div>
               <div className="mt-6 space-y-3">
-                {certificates.map((c) => (
+                {certificates.map((issuer, i) => (
                   <div
-                    key={c.name}
+                    key={issuer}
                     className="flex items-center justify-between rounded-2xl border border-white/[0.04] bg-white/[0.02] p-4"
                   >
                     <div>
-                      <p className="text-sm font-semibold text-ink-100">{c.name}</p>
-                      <p className="text-xs text-ink-300">{c.issuer}</p>
+                      <p className="text-sm font-semibold text-ink-100">
+                        {t(`cvData.certificates.${i}.name`)}
+                      </p>
+                      <p className="text-xs text-ink-300">{issuer}</p>
                     </div>
-                    <span className="font-mono text-xs text-electric-300">{c.year}</span>
+                    <span className="font-mono text-xs text-electric-300">
+                      {['2023', '2022', '2021', '2020'][i]}
+                    </span>
                   </div>
                 ))}
               </div>

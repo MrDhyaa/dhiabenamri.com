@@ -27,7 +27,7 @@ const channels = [
 {
   icon: MapPin,
   labelKey: 'location',
-  value: 'ُEverywhere, Algeria',
+  value: 'Everywhere, Algeria',
   href: '#',
 },
 ];
@@ -42,10 +42,10 @@ export default function Contact() {
 
   const validate = () => {
     const e: Record<string, string> = {};
-    if (!form.name.trim()) e.name = 'Required';
-    if (!form.email.trim()) e.email = 'Required';
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = 'Invalid email';
-    if (!form.message.trim()) e.message = 'Required';
+    if (!form.name.trim()) e.name = t('contact.required');
+    if (!form.email.trim()) e.email = t('contact.required');
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = t('contact.invalidEmail');
+    if (!form.message.trim()) e.message = t('contact.required');
     setErrors(e);
     return Object.keys(e).length === 0;
   };

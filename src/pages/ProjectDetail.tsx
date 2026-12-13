@@ -25,27 +25,27 @@ export default function ProjectDetail() {
 
         <Reveal delay={0.05}>
           <span className="mt-8 inline-flex rounded-full border border-electric-500/20 bg-electric-500/5 px-4 py-1.5 text-xs font-medium uppercase tracking-[0.2em] text-electric-300">
-            {project.category}
+            {t(`projects.categories.${project.categoryKey}`)}
           </span>
         </Reveal>
 
         <Reveal delay={0.1}>
           <h1 className="mt-5 font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
-            {project.title}
+            {t(`projects.items.${project.slug}.title`)}
           </h1>
         </Reveal>
 
         <Reveal delay={0.15}>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-200">
-            {project.description}
+            {t(`projects.items.${project.slug}.description`)}
           </p>
         </Reveal>
 
         <Reveal delay={0.2}>
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
-            <Meta label="Client" value={project.client} />
-            <Meta label="Role" value={project.role} />
-            <Meta label="Year" value={project.year} />
+            <Meta label={t('projects.client')} value={project.client} />
+            <Meta label={t('projects.role')} value={t(`projects.items.${project.slug}.role`)} />
+            <Meta label={t('projects.year')} value={project.year} />
           </div>
         </Reveal>
 
@@ -53,7 +53,7 @@ export default function ProjectDetail() {
           <div className="mt-10 overflow-hidden rounded-3xl border border-white/[0.06]">
             <img
               src={project.image}
-              alt={project.title}
+              alt={t(`projects.items.${project.slug}.title`)}
               loading="lazy"
               className="w-full object-cover"
             />
