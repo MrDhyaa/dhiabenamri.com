@@ -18,9 +18,24 @@ export interface BlogPost {
   lang: 'ar' | 'en' | 'fr';
   published: boolean;
   views: number;
+  rating_sum?: number;
+  rating_count?: number;
   created_at: string;
   updated_at: string;
   published_at: string | null;
+}
+
+export interface BlogComment {
+  id: string;
+  post_id: string;
+  author_name: string;
+  content: string;
+  created_at: string;
+}
+
+export interface AdminComment extends BlogComment {
+  post_title: string;
+  post_slug: string;
 }
 
 export interface AnalyticsData {
@@ -133,6 +148,64 @@ export async function recordSiteVisit(path: string): Promise<void> {
 
 export async function recordPostView(slug: string): Promise<void> {
   const { error } = await supabase.rpc('blog_increment_views', { p_slug: slug });
+  if (error) throw error;
+}
+
+export async function ratePost(
+  slug: string,
+  rating: number,
+): Promise<{ rating_sum: number; rating_count: number } | null> {
+  const { data, error } = await supabase.rpc('blog_rate_post', {
+    p_slug: slug,
+    p_rating: rating,
+  });
+  if (error) throw error;
+  const row = Array.isArray(data) ? data[0] : data;
+  return row ?? null;
+}
+
+export async function fetchPostComments(postId: string): Promise<BlogComment[]> {
+  const { data, error } = await supabase
+    .from('blog_comments')
+    .select('id, post_id, author_name, content, created_at')
+    .eq('post_id', postId)
+    .eq('approved', true)
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as BlogComment[];
+}
+
+export async function addPostComment(
+  postId: string,
+  authorName: string,
+  content: string,
+): Promise<BlogComment> {
+  const { data, error } = await supabase
+    .from('blog_comments')
+    .insert({
+      post_id: postId,
+      author_name: authorName.trim(),
+      content: content.trim(),
+    })
+    .select('id, post_id, author_name, content, created_at')
+    .single();
+  if (error) throw error;
+  return data as BlogComment;
+}
+
+export async function adminListComments(password: string): Promise<AdminComment[]> {
+  const { data, error } = await supabase.rpc('admin_list_comments', {
+    p_password: password,
+  });
+  if (error) throw error;
+  return (data ?? []) as AdminComment[];
+}
+
+export async function adminDeleteComment(password: string, id: string): Promise<void> {
+  const { error } = await supabase.rpc('admin_delete_comment', {
+    p_password: password,
+    p_id: id,
+  });
   if (error) throw error;
 }
 
