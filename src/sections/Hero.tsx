@@ -184,12 +184,13 @@ whileHover={{
             <div className="absolute -inset-3 rounded-full bg-electric-500/20 blur-xl animate-pulse-glow" />
             <div className="scroll-indicator__mouse relative flex h-8 w-5 items-start justify-center rounded-full border-2 border-ink-300/60 bg-surface/[0.02] backdrop-blur-sm" />
           </div>
-          <Link
-            to="/about"
-            className="text-[11px] font-medium uppercase tracking-[0.22em] text-ink-400 transition-colors hover:text-ink-200"
-          >
-            {t('hero.scrollText')}
-          </Link>
+          <button
+  type="button"
+  onClick={() => window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })}
+  className="text-xs font-medium text-ink-400 transition-colors hover:text-ink-200"
+>
+  {t('hero.scrollText')}
+</button>
         </motion.div>
       </div>
     </section>
