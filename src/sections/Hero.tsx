@@ -55,7 +55,7 @@ export default function Hero() {
   const uiLang = (i18n.language?.slice(0, 2) as 'ar' | 'en' | 'fr') || 'en';
   const dockCopy =
     uiLang === 'ar'
-      ? { newTag: 'جديد المدونة', readAll: 'تصفح تدويناتي', explore: 'استكشف الأعمال' }
+      ? { newTag: 'آخر المقالات', readAll: 'تصفح تدويناتي', explore: 'استكشف أعمالي' }
       : uiLang === 'fr'
         ? { newTag: 'Nouveau', readAll: 'Lire le blog', explore: 'Explorer' }
         : { newTag: 'Latest Post', readAll: 'Read my blog', explore: 'Explore work' };
