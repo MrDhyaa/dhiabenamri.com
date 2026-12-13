@@ -77,7 +77,7 @@ export default function BeyondWork() {
                 {hobbies.map((h) => (
                   <span
                     key={h.label}
-                    className="inline-flex items-center gap-2 rounded-full border border-white/[0.06] bg-white/[0.03] px-3 py-1.5 text-xs text-ink-100"
+                    className="inline-flex items-center gap-2 rounded-full border border-surface/[0.06] bg-surface/[0.03] px-3 py-1.5 text-xs text-ink-100"
                   >
                     <h.icon size={14} className="text-electric-300" />
                     {h.label}
@@ -94,7 +94,7 @@ export default function BeyondWork() {
                 {tools.map((tool) => (
                   <span
                     key={tool}
-                    className="rounded-md border border-white/5 bg-white/[0.03] px-2.5 py-1.5 font-mono text-xs text-ink-200"
+                    className="rounded-md border border-surface/5 bg-surface/[0.03] px-2.5 py-1.5 font-mono text-xs text-ink-200"
                   >
                     {tool}
                   </span>
@@ -137,7 +137,7 @@ export default function BeyondWork() {
               <ul className="space-y-3">
                 {facts.map((f) => (
                   <li key={f} className="flex items-start gap-3 text-sm text-ink-200">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-white" />
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-surface" />
                     {f}
                   </li>
                 ))}
@@ -162,7 +162,7 @@ export default function BeyondWork() {
 
         {/* Workspace photo */}
         <Reveal delay={0.1}>
-          <div className="mt-8 overflow-hidden rounded-3xl border border-white/[0.06]">
+          <div className="mt-8 overflow-hidden rounded-3xl border border-surface/[0.06]">
             <div className="relative aspect-[21/9]">
               <img
                 src="https://images.pexels.com/photos/7988077/pexels-photo-7988077.jpeg?auto=compress&cs=tinysrgb&w=1600&h=700&dpr=2"

@@ -35,7 +35,7 @@ export default function CV() {
               </div>
               <div className="mt-6 space-y-6">
                 {experiences.map((e, i) => (
-                  <div key={e.company + e.period} className="border-s border-white/10 ps-5">
+                  <div key={e.company + e.period} className="border-s border-surface/10 ps-5">
                     <span className="font-mono text-xs uppercase tracking-wider text-electric-300">
                       {t(`cvData.periods.${i}`)}
                     </span>
@@ -61,7 +61,7 @@ export default function CV() {
               </div>
               <div className="mt-6 space-y-6">
                 {education.map((e, i) => (
-                  <div key={e.school + e.period} className="border-s border-white/10 ps-5">
+                  <div key={e.school + e.period} className="border-s border-surface/10 ps-5">
                     <span className="font-mono text-xs uppercase tracking-wider text-electric-300">
                       {t(`cvData.periods.${i + 4}`)}
                     </span>
@@ -96,7 +96,7 @@ export default function CV() {
                         </span>
                         <span className="font-mono text-xs text-electric-300">{s.level}%</span>
                       </div>
-                      <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/[0.05]">
+                      <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface/[0.05]">
                         <motion.div
                           initial={{ width: 0 }}
                           whileInView={{ width: `${s.level}%` }}
@@ -128,7 +128,7 @@ export default function CV() {
                       <span className="font-medium text-ink-100">{t(`cvData.languages.${i}.name`)}</span>
                       <span className="text-xs text-ink-300">{t(`cvData.languages.${i}.level`)}</span>
                     </div>
-                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/[0.05]">
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface/[0.05]">
                       <motion.div
                         initial={{ width: 0 }}
                         whileInView={{ width: `${[100, 92, 80][i]}%` }}
@@ -153,7 +153,7 @@ export default function CV() {
                 {certificates.map((issuer, i) => (
                   <div
                     key={issuer}
-                    className="flex items-center justify-between rounded-2xl border border-white/[0.04] bg-white/[0.02] p-4"
+                    className="flex items-center justify-between rounded-2xl border border-surface/[0.04] bg-surface/[0.02] p-4"
                   >
                     <div>
                       <p className="text-sm font-semibold text-ink-100">

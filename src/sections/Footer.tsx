@@ -23,13 +23,13 @@ const navLinks = [
 export default function Footer() {
   const { t } = useTranslation();
   return (
-    <footer className="section-pad relative border-t border-white/[0.06] py-12">
+    <footer className="section-pad relative border-t border-surface/[0.06] py-12">
       <div className="container-wide">
         <Reveal>
           <div className="flex flex-col items-center justify-between gap-8 sm:flex-row">
             <Link to="/" className="flex items-center gap-2.5">
               <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-electric-500 to-electric-700 shadow-glow-sm">
-                <span className="h-3 w-3 rounded-full bg-white" />
+                <span className="h-3 w-3 rounded-full bg-surface" />
               </span>
               <span className="font-display text-lg font-bold tracking-tight whitespace-nowrap">
                 Mr<span className="text-electric-400">DYAN</span>
@@ -56,7 +56,7 @@ export default function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={s.label}
-                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.06] bg-white/[0.02] text-ink-200 transition-all hover:border-electric-500/30 hover:text-electric-300"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-surface/[0.06] bg-surface/[0.02] text-ink-200 transition-all hover:border-electric-500/30 hover:text-electric-300"
                 >
                   <s.icon size={18} />
                 </a>
@@ -64,7 +64,7 @@ export default function Footer() {
             </div>
           </div>
 
-          <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/[0.04] pt-6 text-center sm:flex-row sm:text-start">
+          <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-surface/[0.04] pt-6 text-center sm:flex-row sm:text-start">
             <p className="text-xs text-ink-400">
               © {new Date().getFullYear()} A. DIA'a E. Benlamri. {t('footer.rights')}
             </p>

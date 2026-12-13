@@ -75,7 +75,7 @@ export default function Contact() {
                 <a
                   key={c.labelKey}
                   href={c.href}
-                  className="group flex items-center gap-4 rounded-2xl border border-white/[0.04] bg-white/[0.02] p-4 transition-colors hover:border-electric-500/20 hover:bg-white/[0.04]"
+                  className="group flex items-center gap-4 rounded-2xl border border-surface/[0.04] bg-surface/[0.02] p-4 transition-colors hover:border-electric-500/20 hover:bg-surface/[0.04]"
                 >
                   <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-electric-500/10 text-electric-300 transition-colors group-hover:bg-electric-500/20">
                     <c.icon size={20} />
@@ -126,7 +126,7 @@ export default function Contact() {
                       className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all ${
                         form.projectType === pt
                           ? 'bg-electric-500 text-white shadow-glow-sm'
-                          : 'border border-white/10 bg-white/[0.03] text-ink-200 hover:text-white'
+                          : 'border border-surface/10 bg-surface/[0.03] text-ink-200 hover:text-white'
                       }`}
                     >
                       {t(`contact.projectTypes.${pt}`)}
@@ -145,8 +145,8 @@ export default function Contact() {
                   value={form.message}
                   onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
                   placeholder={t('contact.messagePlaceholder')}
-                  className={`resize-none rounded-2xl border bg-white/[0.02] px-4 py-3 text-sm text-ink-100 outline-none transition-colors placeholder:text-ink-400 focus:bg-white/[0.04] ${
-                    errors.message ? 'border-crimson-500/60' : 'border-white/[0.06] focus:border-electric-500/40'
+                  className={`resize-none rounded-2xl border bg-surface/[0.02] px-4 py-3 text-sm text-ink-100 outline-none transition-colors placeholder:text-ink-400 focus:bg-surface/[0.04] ${
+                    errors.message ? 'border-crimson-500/60' : 'border-surface/[0.06] focus:border-electric-500/40'
                   }`}
                 />
                 {errors.message && (
@@ -217,8 +217,8 @@ function FloatingField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className={`rounded-2xl border bg-white/[0.02] px-4 py-3 text-sm text-ink-100 outline-none transition-colors placeholder:text-ink-400 focus:bg-white/[0.04] ${
-          error ? 'border-crimson-500/60' : 'border-white/[0.06] focus:border-electric-500/40'
+        className={`rounded-2xl border bg-surface/[0.02] px-4 py-3 text-sm text-ink-100 outline-none transition-colors placeholder:text-ink-400 focus:bg-surface/[0.04] ${
+          error ? 'border-crimson-500/60' : 'border-surface/[0.06] focus:border-electric-500/40'
         }`}
       />
       {error && <span className="text-xs text-crimson-400">{error}</span>}

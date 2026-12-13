@@ -15,7 +15,7 @@ const categoryColors: Record<TimelineItem['category'], string> = {
   education: 'bg-cyan-400',
   experience: 'bg-electric-400',
   founding: 'bg-electric-500',
-  milestone: 'bg-white',
+  milestone: 'bg-surface',
 };
 
 const items: TimelineItem[] = [
@@ -94,7 +94,7 @@ export default function Timeline() {
       </div>
 
       {/* track */}
-      <div className="absolute start-4 top-0 h-full w-px bg-white/[0.08] sm:start-1/2 sm:-translate-x-1/2" />
+      <div className="absolute start-4 top-0 h-full w-px bg-surface/[0.08] sm:start-1/2 sm:-translate-x-1/2" />
       {/* progress line */}
       <motion.div
         style={{ scaleY }}

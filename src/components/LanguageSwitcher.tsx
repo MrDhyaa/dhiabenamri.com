@@ -62,7 +62,7 @@ export default function LanguageSwitcher() {
           backdrop-blur-md transition-all duration-200
           ${open
             ? 'border-electric-500/50 bg-electric-500/10 text-electric-200 shadow-[0_0_16px_-4px_rgba(99,102,241,0.35)]'
-            : 'border-white/10 bg-white/[0.04] text-ink-100 hover:border-white/20 hover:bg-white/[0.07] hover:text-white'
+            : 'border-surface/10 bg-surface/[0.04] text-ink-100 hover:border-surface/20 hover:bg-surface/[0.07] hover:text-white'
           }
         `}
       >
@@ -88,7 +88,7 @@ export default function LanguageSwitcher() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.97 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute end-0 z-50 mt-2.5 w-44 overflow-hidden rounded-2xl border border-white/[0.08] bg-ink-900/90 p-1.5 shadow-[0_20px_60px_-12px_rgba(0,0,0,0.7)] backdrop-blur-2xl"
+            className="absolute end-0 z-50 mt-2.5 w-44 overflow-hidden rounded-2xl border border-surface/[0.08] bg-ink-900/90 p-1.5 shadow-[0_20px_60px_-12px_rgba(0,0,0,0.7)] backdrop-blur-2xl"
           >
             {LANGS.map((l) => {
               const active = l.code === current.code;
@@ -104,7 +104,7 @@ export default function LanguageSwitcher() {
                       text-sm font-medium transition-all duration-150
                       ${active
                         ? 'bg-electric-500/[0.14] text-electric-200'
-                        : 'text-ink-200 hover:bg-white/[0.05] hover:text-white'
+                        : 'text-ink-200 hover:bg-surface/[0.05] hover:text-white'
                       }
                     `}
                   >

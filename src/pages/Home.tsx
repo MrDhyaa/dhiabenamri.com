@@ -29,7 +29,7 @@ export default function Home() {
             <Reveal>
               <Link
                 to="/portfolio"
-                className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-5 py-2.5 text-sm font-medium text-ink-100 transition-colors hover:border-white/20 hover:bg-white/[0.06]"
+                className="inline-flex items-center gap-2 rounded-full border border-surface/10 bg-surface/[0.03] px-5 py-2.5 text-sm font-medium text-ink-100 transition-colors hover:border-surface/20 hover:bg-surface/[0.06]"
               >
                 {t('home.viewAll')} <ArrowRight size={15} />
               </Link>
@@ -42,7 +42,7 @@ export default function Home() {
                 <Link to={`/portfolio/${p.slug}`} className="group block">
                   <motion.article
                     whileHover={{ y: -6 }}
-                    className="overflow-hidden rounded-3xl border border-white/[0.06] bg-white/[0.02] backdrop-blur-md"
+                    className="overflow-hidden rounded-3xl border border-surface/[0.06] bg-surface/[0.02] backdrop-blur-md"
                   >
                     <div className="relative aspect-[16/10] overflow-hidden">
                       <img
@@ -52,7 +52,7 @@ export default function Home() {
                         className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/40 to-transparent" />
-                      <span className="absolute left-4 top-4 rounded-full border border-white/10 bg-ink-950/60 px-3 py-1 text-xs font-medium text-electric-300 backdrop-blur-md">
+                      <span className="absolute left-4 top-4 rounded-full border border-surface/10 bg-ink-950/60 px-3 py-1 text-xs font-medium text-electric-300 backdrop-blur-md">
                         {t(`projects.categories.${p.categoryKey}`)}
                       </span>
                     </div>
@@ -67,7 +67,7 @@ export default function Home() {
                         {p.tags.map((tag) => (
                           <span
                             key={tag}
-                            className="rounded-md border border-white/5 bg-white/[0.03] px-2 py-1 font-mono text-[11px] text-ink-300"
+                            className="rounded-md border border-surface/5 bg-surface/[0.03] px-2 py-1 font-mono text-[11px] text-ink-300"
                           >
                             {tag}
                           </span>
@@ -95,9 +95,9 @@ export default function Home() {
               <Reveal key={s.key} delay={(i % 3) * 0.08}>
                 <motion.div
                   whileHover={{ y: -6 }}
-                  className="group h-full rounded-3xl border border-white/[0.06] bg-white/[0.02] p-7 backdrop-blur-md transition-colors hover:border-electric-500/30"
+                  className="group h-full rounded-3xl border border-surface/[0.06] bg-surface/[0.02] p-7 backdrop-blur-md transition-colors hover:border-electric-500/30"
                 >
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-electric-500/15 to-electric-700/10 text-electric-300 ring-1 ring-inset ring-white/10 transition-all duration-500 group-hover:shadow-glow-sm">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-electric-500/15 to-electric-700/10 text-electric-300 ring-1 ring-inset ring-surface/10 transition-all duration-500 group-hover:shadow-glow-sm">
                     <s.icon size={24} strokeWidth={1.75} />
                   </div>
                   <h3 className="mt-5 font-display text-xl font-bold">
@@ -114,7 +114,7 @@ export default function Home() {
             <div className="mt-10 text-center">
               <Link
                 to="/services"
-                className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-5 py-2.5 text-sm font-medium text-ink-100 transition-colors hover:border-white/20 hover:bg-white/[0.06]"
+                className="inline-flex items-center gap-2 rounded-full border border-surface/10 bg-surface/[0.03] px-5 py-2.5 text-sm font-medium text-ink-100 transition-colors hover:border-surface/20 hover:bg-surface/[0.06]"
               >
                 {t('home.viewAll')} <ArrowUpRight size={15} />
               </Link>

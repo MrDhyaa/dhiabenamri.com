@@ -50,7 +50,7 @@ export default function ProjectDetail() {
         </Reveal>
 
         <Reveal delay={0.25}>
-          <div className="mt-10 overflow-hidden rounded-3xl border border-white/[0.06]">
+          <div className="mt-10 overflow-hidden rounded-3xl border border-surface/[0.06]">
             <img
               src={project.image}
               alt={t(`projects.items.${project.slug}.title`)}
@@ -65,7 +65,7 @@ export default function ProjectDetail() {
             {project.tags.map((tag) => (
               <span
                 key={tag}
-                className="rounded-md border border-white/5 bg-white/[0.03] px-2.5 py-1.5 font-mono text-xs text-ink-300"
+                className="rounded-md border border-surface/5 bg-surface/[0.03] px-2.5 py-1.5 font-mono text-xs text-ink-300"
               >
                 {tag}
               </span>

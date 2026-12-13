@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import LanguageSwitcher from './LanguageSwitcher';
+import ThemeToggle from './ThemeToggle';
 
 const links = [
   { key: 'about', to: '/about' },
@@ -40,7 +41,7 @@ export default function Navbar() {
       <div
         className={`transition-all duration-500 ${
           scrolled
-            ? 'border-b border-white/[0.06] bg-ink-950/70 backdrop-blur-xl'
+            ? 'border-b border-surface/[0.06] bg-ink-950/70 backdrop-blur-xl'
             : 'bg-transparent'
         }`}
       >
@@ -71,7 +72,7 @@ export default function Navbar() {
                       {isActive && (
                         <motion.span
                           layoutId="nav-active"
-                          className="absolute inset-0 -z-10 rounded-full bg-white/[0.06]"
+                          className="absolute inset-0 -z-10 rounded-full bg-surface/[0.06]"
                         />
                       )}
                     </>
@@ -82,6 +83,7 @@ export default function Navbar() {
           </ul>
 
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             <LanguageSwitcher />
             <Link to="/contact" className="btn-primary hidden text-sm sm:inline-flex">
               {t('nav.hireMe')}
@@ -89,7 +91,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-white lg:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-surface/10 bg-surface/[0.03] text-white lg:hidden"
               aria-label="Toggle menu"
             >
               {open ? <X size={18} /> : <Menu size={18} />}
@@ -105,7 +107,7 @@ export default function Navbar() {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.3 }}
-            className="overflow-hidden border-b border-white/[0.06] bg-ink-950/95 backdrop-blur-xl lg:hidden"
+            className="overflow-hidden border-b border-surface/[0.06] bg-ink-950/95 backdrop-blur-xl lg:hidden"
           >
             <ul className="container-wide section-pad flex flex-col gap-1 py-4">
               {links.map((l) => (
@@ -115,8 +117,8 @@ export default function Navbar() {
                     className={({ isActive }) =>
                       `block rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
                         isActive
-                          ? 'bg-white/[0.06] text-white'
-                          : 'text-ink-100 hover:bg-white/[0.04]'
+                          ? 'bg-surface/[0.06] text-white'
+                          : 'text-ink-100 hover:bg-surface/[0.04]'
                       }`
                     }
                   >

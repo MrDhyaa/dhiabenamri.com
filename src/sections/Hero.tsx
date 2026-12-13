@@ -93,7 +93,7 @@ export default function Hero() {
   animate={{ opacity: 1, y: 0 }}
   transition={{ delay: 0.15, duration: 0.6 }}
   dir="ltr"
-  className="mt-2 whitespace-nowrap font-display text-[clamp(2.5rem,9vw,5.5rem)] font-extrabold leading-none tracking-tight text-zinc-100"
+  className="mt-2 whitespace-nowrap font-display text-[clamp(2.5rem,9vw,5.5rem)] font-extrabold leading-none tracking-tight text-ink-100"
 >
   A. DIA'A ED
 </motion.h1> 
@@ -150,7 +150,7 @@ whileHover={{
     y: -4,
 }}
                 whileTap={{ scale: 0.95 }}
-                className="group flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-ink-200 backdrop-blur-md transition-all hover:border-electric-500/40 hover:bg-electric-500/10 hover:text-electric-300 hover:shadow-glow-sm"
+                className="group flex h-11 w-11 items-center justify-center rounded-full border border-surface/10 bg-surface/[0.04] text-ink-200 backdrop-blur-md transition-all hover:border-electric-500/40 hover:bg-electric-500/10 hover:text-electric-300 hover:shadow-glow-sm"
               >
                 <s.Icon size={18} strokeWidth={1.75} />
               </motion.a>
@@ -182,7 +182,7 @@ whileHover={{
         >
           <div className="relative">
             <div className="absolute -inset-3 rounded-full bg-electric-500/20 blur-xl animate-pulse-glow" />
-            <div className="scroll-indicator__mouse relative flex h-8 w-5 items-start justify-center rounded-full border-2 border-ink-300/60 bg-white/[0.02] backdrop-blur-sm" />
+            <div className="scroll-indicator__mouse relative flex h-8 w-5 items-start justify-center rounded-full border-2 border-ink-300/60 bg-surface/[0.02] backdrop-blur-sm" />
           </div>
           <Link
             to="/about"

@@ -19,16 +19,16 @@ export default function Services() {
 
         <div className="mt-16 space-y-6">
           {services.map((s, i) => {
-            const includes: string[] = t(`servicesData.items.${s.key}.includes`, {
+            const includes = t(`servicesData.items.${s.key}.includes`, {
               returnObjects: true,
-            });
+            }) as string[];
             return (
               <Reveal key={s.key} delay={i * 0.08}>
                 <motion.article
                   whileHover={{ y: -4 }}
-                  className="group grid gap-6 rounded-3xl border border-white/[0.06] bg-white/[0.02] p-8 backdrop-blur-md transition-colors hover:border-electric-500/30 lg:grid-cols-[auto_1fr_1fr] lg:items-center"
+                  className="group grid gap-6 rounded-3xl border border-surface/[0.06] bg-surface/[0.02] p-8 backdrop-blur-md transition-colors hover:border-electric-500/30 lg:grid-cols-[auto_1fr_1fr] lg:items-center"
                 >
-                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-electric-500/15 to-electric-700/10 text-electric-300 ring-1 ring-inset ring-white/10 transition-all duration-500 group-hover:shadow-glow-sm">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-electric-500/15 to-electric-700/10 text-electric-300 ring-1 ring-inset ring-surface/10 transition-all duration-500 group-hover:shadow-glow-sm">
                     <s.icon size={28} strokeWidth={1.75} />
                   </div>
 

@@ -32,7 +32,7 @@ export default function Portfolio() {
                 className={`rounded-full px-4 py-2 text-xs font-medium transition-all ${
                   active === c
                     ? 'bg-electric-500 text-white shadow-glow-sm'
-                    : 'border border-white/10 bg-white/[0.03] text-ink-200 hover:text-white'
+                    : 'border border-surface/10 bg-surface/[0.03] text-ink-200 hover:text-white'
                 }`}
               >
                 {t(`projects.categories.${c}`)}
@@ -51,7 +51,7 @@ export default function Portfolio() {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.96 }}
                 transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                className="group relative overflow-hidden rounded-3xl border border-white/[0.06] bg-white/[0.02] backdrop-blur-md"
+                className="group relative overflow-hidden rounded-3xl border border-surface/[0.06] bg-surface/[0.02] backdrop-blur-md"
               >
                 <Link to={`/portfolio/${p.slug}`} className="block">
                   <div className="relative aspect-[16/10] overflow-hidden">
@@ -62,7 +62,7 @@ export default function Portfolio() {
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/40 to-transparent" />
-                    <span className="absolute left-4 top-4 rounded-full border border-white/10 bg-ink-950/60 px-3 py-1 text-xs font-medium text-electric-300 backdrop-blur-md">
+                    <span className="absolute left-4 top-4 rounded-full border border-surface/10 bg-ink-950/60 px-3 py-1 text-xs font-medium text-electric-300 backdrop-blur-md">
                       {t(`projects.categories.${p.categoryKey}`)}
                     </span>
                   </div>
@@ -77,7 +77,7 @@ export default function Portfolio() {
                       {p.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="rounded-md border border-white/5 bg-white/[0.03] px-2 py-1 font-mono text-[11px] text-ink-300"
+                          className="rounded-md border border-surface/5 bg-surface/[0.03] px-2 py-1 font-mono text-[11px] text-ink-300"
                         >
                           {tag}
                         </span>

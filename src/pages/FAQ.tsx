@@ -13,7 +13,7 @@ interface FaqItem {
 export default function FAQ() {
   const { t } = useTranslation();
   const [open, setOpen] = useState<number | null>(0);
-  const faqs: FaqItem[] = t('faq.items', { returnObjects: true });
+  const faqs = t('faq.items', { returnObjects: true }) as FaqItem[];
 
   return (
     <section className="section-pad relative py-24 pt-32 sm:py-32">
