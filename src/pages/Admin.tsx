@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   BarChart3,
   Check,
@@ -15,7 +16,6 @@ import {
   X,
 } from 'lucide-react';
 import {
-  adminChangePassword,
   adminDeletePost,
   adminIsConfigured,
   adminSetupPassword,
