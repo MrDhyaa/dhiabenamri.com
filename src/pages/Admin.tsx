@@ -9,6 +9,7 @@ import {
   EyeOff,
   FilePlus2,
   Heading2,
+  Image as ImageIcon,
   Italic,
   KeyRound,
   Link as LinkIcon,
@@ -19,7 +20,9 @@ import {
   Pencil,
   Quote,
   Send,
+  Tag,
   Trash2,
+  Upload,
   X,
 } from 'lucide-react';
 import Markdown from '../components/Markdown';
@@ -34,6 +37,7 @@ import {
   fetchAnalytics,
   readingTimeMinutes,
   supabase,
+  uploadBlogImage,
   type AdminComment,
   type AnalyticsData,
   type BlogPost,
@@ -48,6 +52,8 @@ interface DraftPost {
   content_md: string;
   lang: 'ar' | 'en' | 'fr';
   published: boolean;
+  cover_image: string;
+  tags: string[];
 }
 
 const emptyDraft: DraftPost = {
@@ -57,6 +63,8 @@ const emptyDraft: DraftPost = {
   content_md: '',
   lang: 'ar',
   published: false,
+  cover_image: '',
+  tags: [],
 };
 
 function slugify(s: string): string {
@@ -247,7 +255,8 @@ function AdminDashboard({
     };
   }, []);
 
-  const commentsLabel = i18n.language === 'ar' ? 'التعليقات' : i18n.language === 'fr' ? 'Commentaires' : 'Comments';
+  const commentsLabel =
+    i18n.language === 'ar' ? 'التعليقات' : i18n.language === 'fr' ? 'Commentaires' : 'Comments';
 
   return (
     <section className="section-pad relative py-24 pt-32 sm:py-32">
@@ -299,6 +308,8 @@ function AdminDashboard({
                 content_md: p.content_md,
                 lang: p.lang,
                 published: p.published,
+                cover_image: p.cover_image ?? '',
+                tags: p.tags ?? [],
               });
               setTab('editor');
             }}
@@ -366,6 +377,8 @@ function PostsTab({
       content_md: p.content_md,
       lang: p.lang,
       published: !p.published,
+      cover_image: p.cover_image ?? null,
+      tags: p.tags ?? [],
     });
     setPosts((prev) => prev.map((x) => (x.id === updated.id ? updated : x)));
   };
@@ -386,6 +399,13 @@ function PostsTab({
           )}
           {posts.map((p) => (
             <div key={p.id} className="glass flex flex-wrap items-center gap-3 rounded-2xl p-4">
+              {p.cover_image && (
+                <img
+                  src={p.cover_image}
+                  alt=""
+                  className="h-12 w-16 rounded-xl object-cover"
+                />
+              )}
               <div className="min-w-0 flex-1">
                 <p
                   className="truncate text-sm font-semibold text-ink-100"
@@ -446,12 +466,57 @@ function EditorTab({
 }) {
   const { t } = useTranslation();
   const [form, setForm] = useState<DraftPost>(draft);
+  const [tagInput, setTagInput] = useState('');
   const [preview, setPreview] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const isRtl = form.lang === 'ar';
+
+  const addTagsFromText = (raw: string) => {
+    const parts = raw
+      .split(/[,،]/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (parts.length === 0) return;
+    setForm((prev) => ({
+      ...prev,
+      tags: Array.from(new Set([...prev.tags, ...parts])),
+    }));
+    setTagInput('');
+  };
+
+  const removeTag = (tag: string) => {
+    setForm((prev) => ({
+      ...prev,
+      tags: prev.tags.filter((x) => x !== tag),
+    }));
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    setError('');
+    try {
+      const url = await uploadBlogImage(file);
+      setForm((prev) => ({ ...prev, cover_image: url }));
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : isRtl
+            ? 'تعذر رفع الصورة.'
+            : 'Failed to upload image.',
+      );
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
 
   const insertFormat = (before: string, after = '', placeholder = '') => {
     const el = textareaRef.current;
@@ -485,6 +550,11 @@ function EditorTab({
     setBusy(true);
     setError('');
     try {
+      const extraTags = tagInput
+        .split(/[,،]/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const finalTags = Array.from(new Set([...form.tags, ...extraTags]));
       const slug = form.slug.trim() || slugify(form.title);
       const saved = await adminUpsertPost(password, {
         id: form.id,
@@ -493,6 +563,8 @@ function EditorTab({
         content_md: form.content_md,
         lang: form.lang,
         published: publish,
+        cover_image: form.cover_image.trim() || null,
+        tags: finalTags,
       });
       onSaved(saved);
     } catch (err) {
@@ -557,6 +629,115 @@ function EditorTab({
             dir="ltr"
           />
         </div>
+      </div>
+
+      {/* Thumbnail / Cover Image */}
+      <div className="rounded-2xl border border-surface/[0.06] bg-surface/[0.02] p-4">
+        <label className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-ink-300">
+          <ImageIcon size={14} />
+          {isRtl ? 'الصورة المصغرة للمقال (اختياري)' : 'Cover Thumbnail (Optional)'}
+        </label>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleImageUpload}
+            className="hidden"
+          />
+          <button
+            type="button"
+            disabled={uploading}
+            onClick={() => fileInputRef.current?.click()}
+            className="inline-flex items-center gap-2 rounded-full border border-electric-500/30 bg-electric-500/10 px-4 py-2 text-xs font-medium text-electric-300 transition-colors hover:bg-electric-500/20 disabled:opacity-50"
+          >
+            <Upload size={14} />
+            {uploading
+              ? isRtl
+                ? 'جارٍ الرفع…'
+                : 'Uploading…'
+              : isRtl
+                ? 'رفع صورة من الجهاز'
+                : 'Upload Image'}
+          </button>
+          <input
+            value={form.cover_image}
+            onChange={(e) => setForm({ ...form, cover_image: e.target.value })}
+            placeholder={isRtl ? 'أو الصق رابط الصورة هنا…' : 'Or paste image URL…'}
+            dir="ltr"
+            className="min-w-[200px] flex-1 rounded-2xl border border-surface/[0.06] bg-surface/[0.02] px-4 py-2 text-xs text-ink-100 outline-none focus:border-electric-500/40"
+          />
+          {form.cover_image && (
+            <button
+              type="button"
+              onClick={() => setForm({ ...form, cover_image: '' })}
+              className="text-xs text-crimson-400 hover:underline"
+            >
+              {isRtl ? 'إزالة' : 'Remove'}
+            </button>
+          )}
+        </div>
+        {form.cover_image && (
+          <img
+            src={form.cover_image}
+            alt="Cover preview"
+            className="mt-3 max-h-44 rounded-xl border border-surface/[0.08] object-cover"
+          />
+        )}
+      </div>
+
+      {/* Topic Tags */}
+      <div className="rounded-2xl border border-surface/[0.06] bg-surface/[0.02] p-4">
+        <label className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-ink-300">
+          <Tag size={14} />
+          {isRtl ? 'الوسوم / المواضيع' : 'Topics / Tags'}
+        </label>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <input
+            value={tagInput}
+            onChange={(e) => setTagInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ',') {
+                e.preventDefault();
+                addTagsFromText(tagInput);
+              }
+            }}
+            dir={isRtl ? 'rtl' : 'ltr'}
+            placeholder={
+              isRtl
+                ? 'اكتب الوسم واضغط Enter (مثلاً: تقنية، برمجة، ريادة)...'
+                : 'Type a tag and press Enter (e.g. Tech, Design)...'
+            }
+            className="min-w-[220px] flex-1 rounded-2xl border border-surface/[0.06] bg-surface/[0.02] px-4 py-2 text-xs text-ink-100 outline-none focus:border-electric-500/40"
+          />
+          <button
+            type="button"
+            onClick={() => addTagsFromText(tagInput)}
+            className="rounded-full border border-surface/10 bg-surface/[0.05] px-4 py-2 text-xs font-medium text-ink-100 hover:bg-surface/[0.1]"
+          >
+            {isRtl ? 'إضافة' : 'Add'}
+          </button>
+        </div>
+        {form.tags.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {form.tags.map((tag) => (
+              <span
+                key={tag}
+                className="inline-flex items-center gap-1.5 rounded-full bg-electric-500/15 px-3 py-1 text-xs font-medium text-electric-300"
+              >
+                #{tag}
+                <button
+                  type="button"
+                  onClick={() => removeTag(tag)}
+                  className="hover:text-white"
+                  aria-label={`Remove ${tag}`}
+                >
+                  <X size={12} />
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
       </div>
 
       <div>
@@ -681,7 +862,7 @@ function EditorTab({
       <div className="flex flex-wrap gap-3">
         <button
           type="button"
-          disabled={busy}
+          disabled={busy || uploading}
           onClick={() => save(true)}
           className="btn-primary disabled:opacity-50"
         >
@@ -689,7 +870,7 @@ function EditorTab({
         </button>
         <button
           type="button"
-          disabled={busy}
+          disabled={busy || uploading}
           onClick={() => save(false)}
           className="btn-ghost disabled:opacity-50"
         >
@@ -812,8 +993,7 @@ function CommentsTab({ password }: { password: string }) {
   if (error) return <p className="mt-8 text-sm text-crimson-400">{error}</p>;
   if (!comments) return <p className="mt-8 text-sm text-ink-300">{t('admin.loading')}</p>;
 
-  const emptyText =
-    i18n.language === 'ar' ? 'لا توجد تعليقات بعد.' : 'No comments yet.';
+  const emptyText = i18n.language === 'ar' ? 'لا توجد تعليقات بعد.' : 'No comments yet.';
 
   return (
     <div className="mt-8 space-y-3">
@@ -821,7 +1001,10 @@ function CommentsTab({ password }: { password: string }) {
         <p className="py-12 text-center text-sm text-ink-300">{emptyText}</p>
       )}
       {comments.map((c) => (
-        <div key={c.id} className="glass flex flex-wrap items-start justify-between gap-3 rounded-2xl p-4">
+        <div
+          key={c.id}
+          className="glass flex flex-wrap items-start justify-between gap-3 rounded-2xl p-4"
+        >
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className="font-semibold text-ink-100">{c.author_name}</span>
