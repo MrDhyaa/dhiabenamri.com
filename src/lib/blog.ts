@@ -3,10 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 const supabaseUrl = 'https://igeawxidbcacswgdcldj.supabase.co';
 const supabaseAnonKey = 'sb_publishable_k4A54JcJXDbG-Z5yF0qL_w_m5rULNG-';
 
-export const supabase = createClient(
-  supabaseUrl || 'https://placeholder.supabase.co',
-  supabaseAnonKey || 'placeholder-anon-key',
-);
+export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 export const supabaseReady = Boolean(supabaseUrl && supabaseAnonKey);
 
@@ -18,6 +15,7 @@ export interface BlogPost {
   lang: 'ar' | 'en' | 'fr';
   published: boolean;
   views: number;
+  claps?: number;
   rating_sum?: number;
   rating_count?: number;
   created_at: string;
@@ -121,7 +119,7 @@ export async function fetchAnalytics(password: string): Promise<AnalyticsData> {
 export async function fetchPublishedPosts(lang?: string): Promise<BlogPost[]> {
   let query = supabase
     .from('blog_posts')
-    .select('id, slug, title, lang, views, published_at, content_md')
+    .select('id, slug, title, lang, views, claps, published_at, content_md')
     .eq('published', true)
     .order('published_at', { ascending: false });
   if (lang) query = query.eq('lang', lang);
@@ -149,6 +147,12 @@ export async function recordSiteVisit(path: string): Promise<void> {
 export async function recordPostView(slug: string): Promise<void> {
   const { error } = await supabase.rpc('blog_increment_views', { p_slug: slug });
   if (error) throw error;
+}
+
+export async function clapPost(slug: string): Promise<number> {
+  const { data, error } = await supabase.rpc('blog_clap_post', { p_slug: slug });
+  if (error) throw error;
+  return Number(data ?? 0);
 }
 
 export async function ratePost(
