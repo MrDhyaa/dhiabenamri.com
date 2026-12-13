@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import {
   BarChart3,
   Bold,
+  Briefcase,
   Check,
   Eye,
   EyeOff,
@@ -29,10 +30,12 @@ import Markdown from '../components/Markdown';
 import {
   adminDeleteComment,
   adminDeletePost,
+  adminDeleteProject,
   adminIsConfigured,
   adminListComments,
   adminSetupPassword,
   adminUpsertPost,
+  adminUpsertProject,
   adminVerifyPassword,
   fetchAnalytics,
   readingTimeMinutes,
@@ -41,9 +44,11 @@ import {
   type AdminComment,
   type AnalyticsData,
   type BlogPost,
+  type DbProject,
 } from '../lib/blog';
+import { projects as staticProjects } from '../data/projects';
 
-type Tab = 'posts' | 'editor' | 'analytics' | 'comments';
+type Tab = 'posts' | 'editor' | 'projects' | 'analytics' | 'comments';
 
 interface DraftPost {
   id?: string;
@@ -257,6 +262,8 @@ function AdminDashboard({
 
   const commentsLabel =
     i18n.language === 'ar' ? 'التعليقات' : i18n.language === 'fr' ? 'Commentaires' : 'Comments';
+  const projectsLabel =
+    i18n.language === 'ar' ? 'الأعمال' : i18n.language === 'fr' ? 'Portfolio' : 'Portfolio';
 
   return (
     <section className="section-pad relative py-24 pt-32 sm:py-32">
@@ -273,6 +280,7 @@ function AdminDashboard({
             [
               ['posts', t('admin.tabPosts'), <List key="l" size={15} />],
               ['editor', t('admin.tabEditor'), <Pencil key="p" size={15} />],
+              ['projects', projectsLabel, <Briefcase key="pr" size={15} />],
               ['analytics', t('admin.tabAnalytics'), <BarChart3 key="b" size={15} />],
               ['comments', commentsLabel, <MessageSquare key="c" size={15} />],
             ] as [Tab, string, React.ReactNode][]
@@ -337,6 +345,7 @@ function AdminDashboard({
           />
         )}
 
+        {tab === 'projects' && <ProjectsTab password={password} />}
         {tab === 'analytics' && <AnalyticsTab password={password} />}
         {tab === 'comments' && <CommentsTab password={password} />}
       </div>
@@ -1024,6 +1033,383 @@ function CommentsTab({ password }: { password: string }) {
           </button>
         </div>
       ))}
+    </div>
+  );
+}
+
+
+function ProjectsTab({ password }: { password: string }) {
+  const { t, i18n } = useTranslation();
+  const isAr = i18n.language === 'ar';
+  const [dbProjects, setDbProjects] = useState<DbProject[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [editing, setEditing] = useState<{
+    id?: string;
+    slug: string;
+    category_key: 'web' | 'editorial' | 'brand' | 'marketing';
+    title_ar: string;
+    title_en: string;
+    title_fr: string;
+    description_ar: string;
+    description_en: string;
+    description_fr: string;
+    tagsText: string;
+    image: string;
+    link: string;
+    year: string;
+    client: string;
+    published: boolean;
+  } | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const imgInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    supabase
+      .from('portfolio_projects')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .then(({ data }) => setDbProjects((data ?? []) as DbProject[]))
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, []);
+
+  const startNew = () => {
+    setError('');
+    setEditing({
+      slug: '',
+      category_key: 'web',
+      title_ar: '',
+      title_en: '',
+      title_fr: '',
+      description_ar: '',
+      description_en: '',
+      description_fr: '',
+      tagsText: '',
+      image: '',
+      link: '',
+      year: String(new Date().getFullYear()),
+      client: '',
+      published: true,
+    });
+  };
+
+  const editDb = (p: DbProject) => {
+    setError('');
+    setEditing({
+      id: p.id,
+      slug: p.slug,
+      category_key: p.category_key,
+      title_ar: p.title_ar,
+      title_en: p.title_en,
+      title_fr: p.title_fr,
+      description_ar: p.description_ar,
+      description_en: p.description_en,
+      description_fr: p.description_fr,
+      tagsText: (p.tags ?? []).join(', '),
+      image: p.image,
+      link: p.link,
+      year: p.year,
+      client: p.client,
+      published: p.published,
+    });
+  };
+
+  const editStatic = (p: (typeof staticProjects)[number]) => {
+    setError('');
+    setEditing({
+      slug: p.slug,
+      category_key: p.categoryKey,
+      title_ar: t(`projects.items.${p.slug}.title`, { lng: 'ar' }),
+      title_en: t(`projects.items.${p.slug}.title`, { lng: 'en' }),
+      title_fr: t(`projects.items.${p.slug}.title`, { lng: 'fr' }),
+      description_ar: t(`projects.items.${p.slug}.description`, { lng: 'ar' }),
+      description_en: t(`projects.items.${p.slug}.description`, { lng: 'en' }),
+      description_fr: t(`projects.items.${p.slug}.description`, { lng: 'fr' }),
+      tagsText: p.tags.join(', '),
+      image: p.image,
+      link: p.link,
+      year: p.year,
+      client: p.client,
+      published: true,
+    });
+  };
+
+  const handleImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !editing) return;
+    setUploading(true);
+    try {
+      const url = await uploadBlogImage(file);
+      setEditing({ ...editing, image: url });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Upload failed');
+    } finally {
+      setUploading(false);
+      if (imgInputRef.current) imgInputRef.current.value = '';
+    }
+  };
+
+  const saveProject = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editing) return;
+    const baseTitle = editing.title_en || editing.title_ar || editing.title_fr;
+    if (!baseTitle.trim()) {
+      setError(isAr ? 'يرجى كتابة عنوان المشروع.' : 'Please enter a project title.');
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      const slug = editing.slug.trim() || slugify(baseTitle);
+      const tags = editing.tagsText
+        .split(/[,،]/)
+        .map((x) => x.trim())
+        .filter(Boolean);
+      const saved = await adminUpsertProject(password, {
+        id: editing.id,
+        slug,
+        category_key: editing.category_key,
+        title_ar: editing.title_ar,
+        title_en: editing.title_en,
+        title_fr: editing.title_fr,
+        description_ar: editing.description_ar,
+        description_en: editing.description_en,
+        description_fr: editing.description_fr,
+        tags,
+        image: editing.image,
+        link: editing.link || '#',
+        year: editing.year || '2026',
+        client: editing.client,
+        published: editing.published,
+      });
+      setDbProjects((prev) => [saved, ...prev.filter((x) => x.id !== saved.id)]);
+      setEditing(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async (id: string) => {
+    if (!window.confirm(isAr ? 'حذف هذا المشروع؟' : 'Delete this project?')) return;
+    await adminDeleteProject(password, id);
+    setDbProjects((prev) => prev.filter((p) => p.id !== id));
+  };
+
+  if (editing) {
+    return (
+      <form onSubmit={saveProject} className="mt-8 space-y-4">
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div>
+            <label className="text-xs text-ink-300">{isAr ? 'التصنيف' : 'Category'}</label>
+            <select
+              value={editing.category_key}
+              onChange={(e) =>
+                setEditing({
+                  ...editing,
+                  category_key: e.target.value as 'web' | 'editorial' | 'brand' | 'marketing',
+                })
+              }
+              className="mt-1.5 w-full rounded-2xl border border-surface/[0.06] bg-ink-900 px-4 py-2.5 text-sm text-ink-100 outline-none"
+            >
+              <option value="web">Web</option>
+              <option value="editorial">Editorial</option>
+              <option value="brand">Brand</option>
+              <option value="marketing">Marketing</option>
+            </select>
+          </div>
+          <div>
+            <label className="text-xs text-ink-300">{isAr ? 'العميل' : 'Client'}</label>
+            <input
+              value={editing.client}
+              onChange={(e) => setEditing({ ...editing, client: e.target.value })}
+              className="mt-1.5 w-full rounded-2xl border border-surface/[0.06] bg-surface/[0.02] px-4 py-2.5 text-sm text-ink-100 outline-none"
+            />
+          </div>
+          <div>
+            <label className="text-xs text-ink-300">{isAr ? 'السنة' : 'Year'}</label>
+            <input
+              value={editing.year}
+              onChange={(e) => setEditing({ ...editing, year: e.target.value })}
+              className="mt-1.5 w-full rounded-2xl border border-surface/[0.06] bg-surface/[0.02] px-4 py-2.5 text-sm text-ink-100 outline-none"
+            />
+          </div>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-3">
+          <input
+            value={editing.title_ar}
+            onChange={(e) => setEditing({ ...editing, title_ar: e.target.value })}
+            placeholder="العنوان بالعربية"
+            dir="rtl"
+            className="w-full rounded-2xl border border-surface/[0.06] bg-surface/[0.02] px-4 py-2.5 text-sm text-ink-100 outline-none"
+          />
+          <input
+            value={editing.title_en}
+            onChange={(e) => setEditing({ ...editing, title_en: e.target.value })}
+            placeholder="Title in English"
+            dir="ltr"
+            className="w-full rounded-2xl border border-surface/[0.06] bg-surface/[0.02] px-4 py-2.5 text-sm text-ink-100 outline-none"
+          />
+          <input
+            value={editing.title_fr}
+            onChange={(e) => setEditing({ ...editing, title_fr: e.target.value })}
+            placeholder="Titre en français"
+            dir="ltr"
+            className="w-full rounded-2xl border border-surface/[0.06] bg-surface/[0.02] px-4 py-2.5 text-sm text-ink-100 outline-none"
+          />
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-3">
+          <textarea
+            value={editing.description_ar}
+            onChange={(e) => setEditing({ ...editing, description_ar: e.target.value })}
+            placeholder="الوصف بالعربية"
+            dir="rtl"
+            rows={3}
+            className="w-full rounded-2xl border border-surface/[0.06] bg-surface/[0.02] px-4 py-2.5 text-sm text-ink-100 outline-none"
+          />
+          <textarea
+            value={editing.description_en}
+            onChange={(e) => setEditing({ ...editing, description_en: e.target.value })}
+            placeholder="Description in English"
+            dir="ltr"
+            rows={3}
+            className="w-full rounded-2xl border border-surface/[0.06] bg-surface/[0.02] px-4 py-2.5 text-sm text-ink-100 outline-none"
+          />
+          <textarea
+            value={editing.description_fr}
+            onChange={(e) => setEditing({ ...editing, description_fr: e.target.value })}
+            placeholder="Description en français"
+            dir="ltr"
+            rows={3}
+            className="w-full rounded-2xl border border-surface/[0.06] bg-surface/[0.02] px-4 py-2.5 text-sm text-ink-100 outline-none"
+          />
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <input
+            value={editing.tagsText}
+            onChange={(e) => setEditing({ ...editing, tagsText: e.target.value })}
+            placeholder={isAr ? 'التقنيات / الوسوم (React, Design...)' : 'Tags (comma separated)'}
+            className="w-full rounded-2xl border border-surface/[0.06] bg-surface/[0.02] px-4 py-2.5 text-sm text-ink-100 outline-none"
+          />
+          <input
+            value={editing.link}
+            onChange={(e) => setEditing({ ...editing, link: e.target.value })}
+            placeholder="https://project-link.com"
+            dir="ltr"
+            className="w-full rounded-2xl border border-surface/[0.06] bg-surface/[0.02] px-4 py-2.5 text-sm text-ink-100 outline-none"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <input
+            ref={imgInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleImage}
+            className="hidden"
+          />
+          <button
+            type="button"
+            disabled={uploading}
+            onClick={() => imgInputRef.current?.click()}
+            className="inline-flex items-center gap-2 rounded-full border border-electric-500/30 bg-electric-500/10 px-4 py-2 text-xs font-medium text-electric-300"
+          >
+            <Upload size={14} />
+            {uploading ? '…' : isAr ? 'رفع صورة المشروع' : 'Upload image'}
+          </button>
+          <input
+            value={editing.image}
+            onChange={(e) => setEditing({ ...editing, image: e.target.value })}
+            placeholder={isAr ? 'أو رابط الصورة…' : 'Or image URL…'}
+            dir="ltr"
+            className="min-w-[200px] flex-1 rounded-2xl border border-surface/[0.06] bg-surface/[0.02] px-4 py-2 text-xs text-ink-100 outline-none"
+          />
+        </div>
+        {editing.image && (
+          <img src={editing.image} alt="" className="max-h-36 rounded-xl object-cover" />
+        )}
+
+        {error && <p className="text-xs text-crimson-400">{error}</p>}
+
+        <div className="flex gap-3">
+          <button type="submit" disabled={busy || uploading} className="btn-primary text-xs">
+            <Check size={14} /> {isAr ? 'حفظ المشروع' : 'Save project'}
+          </button>
+          <button type="button" onClick={() => setEditing(null)} className="btn-ghost text-xs">
+            <X size={14} /> {t('admin.cancel')}
+          </button>
+        </div>
+      </form>
+    );
+  }
+
+  const overriddenSlugs = new Set(dbProjects.map((p) => p.slug));
+  const remainingStatic = staticProjects.filter((p) => !overriddenSlugs.has(p.slug));
+
+  return (
+    <div className="mt-8">
+      <button type="button" onClick={startNew} className="btn-primary">
+        <FilePlus2 size={16} /> {isAr ? 'مشروع جديد' : 'New project'}
+      </button>
+
+      {loading && <p className="mt-6 text-sm text-ink-300">{t('admin.loading')}</p>}
+
+      <div className="mt-6 space-y-3">
+        {dbProjects.map((p) => (
+          <div key={p.id} className="glass flex flex-wrap items-center gap-3 rounded-2xl p-4">
+            {p.image && <img src={p.image} alt="" className="h-12 w-16 rounded-xl object-cover" />}
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-ink-100">
+                {p.title_ar || p.title_en || p.slug}
+              </p>
+              <p className="text-xs text-ink-300">
+                {p.category_key} · {p.year} · {p.client}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => editDb(p)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-surface/[0.06] px-3 py-1.5 text-xs font-medium text-ink-100"
+            >
+              <Pencil size={12} /> {t('admin.edit')}
+            </button>
+            <button
+              type="button"
+              onClick={() => remove(p.id)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-crimson-500/10 px-3 py-1.5 text-xs font-medium text-crimson-400"
+            >
+              <Trash2 size={12} /> {t('admin.delete')}
+            </button>
+          </div>
+        ))}
+
+        {remainingStatic.map((p) => (
+          <div key={p.slug} className="glass flex flex-wrap items-center gap-3 rounded-2xl p-4 opacity-85">
+            {p.image && <img src={p.image} alt="" className="h-12 w-16 rounded-xl object-cover" />}
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-ink-100">
+                {t(`projects.items.${p.slug}.title`)}
+              </p>
+              <p className="text-xs text-ink-300">
+                {p.categoryKey} · {p.year} · {p.client}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => editStatic(p)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-surface/[0.06] px-3 py-1.5 text-xs font-medium text-ink-100"
+            >
+              <Pencil size={12} /> {isAr ? 'تعديل' : 'Edit'}
+            </button>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
