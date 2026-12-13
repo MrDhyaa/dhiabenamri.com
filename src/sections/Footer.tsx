@@ -15,6 +15,7 @@ const navLinks = [
   { key: 'cv', to: '/cv' },
   { key: 'beyondWork', to: '/beyond-work' },
   { key: 'portfolio', to: '/portfolio' },
+  { key: 'blog', to: '/blog' },
   { key: 'services', to: '/services' },
   { key: 'contact', to: '/contact' },
   { key: 'faq', to: '/faq' },

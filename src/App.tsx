@@ -3,6 +3,7 @@ import { Routes, Route, Link } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './sections/Footer';
 import ScrollToTop from './components/ScrollToTop';
+import VisitTracker from './components/VisitTracker';
 
 const Home = lazy(() => import('./pages/Home'));
 const About = lazy(() => import('./pages/About'));
@@ -13,6 +14,9 @@ const ProjectDetail = lazy(() => import('./pages/ProjectDetail'));
 const Services = lazy(() => import('./pages/Services'));
 const Contact = lazy(() => import('./pages/Contact'));
 const FAQ = lazy(() => import('./pages/FAQ'));
+const Blog = lazy(() => import('./pages/Blog'));
+const BlogPost = lazy(() => import('./pages/BlogPost'));
+const Admin = lazy(() => import('./pages/Admin'));
 
 function PageFallback() {
   return (
@@ -41,6 +45,7 @@ export default function App() {
   return (
     <div className="relative min-h-screen overflow-x-hidden">
       <ScrollToTop />
+      <VisitTracker />
       <Navbar />
       <main>
         <Suspense fallback={<PageFallback />}>
@@ -54,6 +59,9 @@ export default function App() {
             <Route path="/services" element={<Services />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/faq" element={<FAQ />} />
+            <Route path="/blog" element={<Blog />} />
+            <Route path="/blog/:slug" element={<BlogPost />} />
+            <Route path="/admin" element={<Admin />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
