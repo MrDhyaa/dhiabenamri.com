@@ -39,7 +39,7 @@ const LANG_LABEL: Record<string, string> = {
 const UI_COPY = {
   ar: {
     byLabel: 'بقلم:',
-    clapLabel: 'أعجبني',
+    clapLabel: 'تصفيق',
     clappedThanks: 'شكراً لإعجابك!',
     share: 'مشاركة',
     copied: 'تم نسخ الرابط!',
@@ -272,7 +272,33 @@ export default function BlogPost() {
                   {readingTimeMinutes(post.content_md)} {t('blog.readTime')}
                 </span>
               </div>
+
+              {post.tags && post.tags.length > 0 && (
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {post.tags.map((tag) => (
+                    <Link
+                      key={tag}
+                      to={`/blog?tag=${encodeURIComponent(tag)}`}
+                      className="rounded-full border border-surface/10 bg-surface/[0.03] px-3 py-1 text-xs text-ink-300 transition-colors hover:border-electric-500/40 hover:text-electric-300"
+                    >
+                      #{tag}
+                    </Link>
+                  ))}
+                </div>
+              )}
             </Reveal>
+
+            {post.cover_image && (
+              <Reveal delay={0.12}>
+                <div className="mt-8 overflow-hidden rounded-3xl border border-surface/[0.08]">
+                  <img
+                    src={post.cover_image}
+                    alt={post.title}
+                    className="max-h-[420px] w-full object-cover"
+                  />
+                </div>
+              </Reveal>
+            )}
 
             <Reveal delay={0.15}>
               <div dir={rtl ? 'rtl' : 'ltr'} className="mt-10">
