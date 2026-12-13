@@ -1,55 +1,73 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   BarChart3,
+  Bold,
   Check,
   Eye,
   EyeOff,
   FilePlus2,
+  Heading2,
+  Italic,
   KeyRound,
+  Link as LinkIcon,
   List,
+  ListOrdered,
   Lock,
   Pencil,
+  Quote,
   Send,
   Trash2,
   X,
 } from 'lucide-react';
+import Markdown from '../components/Markdown';
 import {
   adminDeletePost,
   adminIsConfigured,
   adminSetupPassword,
+  adminUpsertPost,
   adminVerifyPassword,
   fetchAnalytics,
-  adminUpsertPost,
   readingTimeMinutes,
+  supabase,
   type AnalyticsData,
   type BlogPost,
 } from '../lib/blog';
 
 type Tab = 'posts' | 'editor' | 'analytics';
 
-const emptyDraft = {
-  id: undefined as string | undefined,
+interface DraftPost {
+  id?: string;
+  slug: string;
+  title: string;
+  content_md: string;
+  lang: 'ar' | 'en' | 'fr';
+  published: boolean;
+}
+
+const emptyDraft: DraftPost = {
+  id: undefined,
   slug: '',
   title: '',
   content_md: '',
-  lang: 'en' as 'ar' | 'en' | 'fr',
+  lang: 'ar',
   published: false,
 };
 
 function slugify(s: string): string {
-  return s
+  const cleaned = s
     .toLowerCase()
     .trim()
     .replace(/[^\p{L}\p{N}]+/gu, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 80);
+  return cleaned || `post-${Date.now().toString(36)}`;
 }
 
 export default function Admin() {
   const [configured, setConfigured] = useState<boolean | null>(null);
-  const [authed, setAuthed] = useState(false);
+  const [password, setPassword] = useState<string | null>(null);
 
   useEffect(() => {
     adminIsConfigured()
@@ -65,19 +83,25 @@ export default function Admin() {
     );
   }
 
-  if (!authed) {
+  if (!password) {
     return (
       <AdminLogin
         needsSetup={configured === false}
-        onSuccess={() => setAuthed(true)}
+        onSuccess={(pw) => setPassword(pw)}
       />
     );
   }
 
-  return <AdminDashboard onSignOut={() => setAuthed(false)} />;
+  return <AdminDashboard password={password} onSignOut={() => setPassword(null)} />;
 }
 
-function AdminLogin({ needsSetup, onSuccess }: { needsSetup: boolean; onSuccess: () => void }) {
+function AdminLogin({
+  needsSetup,
+  onSuccess,
+}: {
+  needsSetup: boolean;
+  onSuccess: (pw: string) => void;
+}) {
   const { t } = useTranslation();
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -100,7 +124,7 @@ function AdminLogin({ needsSetup, onSuccess }: { needsSetup: boolean; onSuccess:
       setBusy(true);
       try {
         await adminSetupPassword(password);
-        onSuccess();
+        onSuccess(password);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Error');
       } finally {
@@ -110,7 +134,7 @@ function AdminLogin({ needsSetup, onSuccess }: { needsSetup: boolean; onSuccess:
       setBusy(true);
       try {
         const ok = await adminVerifyPassword(password);
-        if (ok) onSuccess();
+        if (ok) onSuccess(password);
         else setError(t('admin.wrongPassword'));
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Error');
@@ -167,7 +191,11 @@ function AdminLogin({ needsSetup, onSuccess }: { needsSetup: boolean; onSuccess:
 
         {error && <p className="mt-4 text-xs text-crimson-400">{error}</p>}
 
-        <button type="submit" disabled={busy} className="btn-primary mt-6 w-full justify-center disabled:opacity-50">
+        <button
+          type="submit"
+          disabled={busy}
+          className="btn-primary mt-6 w-full justify-center disabled:opacity-50"
+        >
           {busy ? '…' : needsSetup ? t('admin.createPassword') : t('admin.signIn')}
         </button>
       </form>
@@ -175,24 +203,52 @@ function AdminLogin({ needsSetup, onSuccess }: { needsSetup: boolean; onSuccess:
   );
 }
 
-function AdminDashboard({ onSignOut }: { onSignOut: () => void }) {
+function AdminDashboard({
+  password,
+  onSignOut,
+}: {
+  password: string;
+  onSignOut: () => void;
+}) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<Tab>('posts');
-  const [password, setPassword] = useState('');
-  const [posts, setPosts] = useState<BlogPost[] | null>(null);
-  const [draft, setDraft] = useState<typeof emptyDraft | null>(null);
+  const [posts, setPosts] = useState<BlogPost[]>([]);
+  const [loadingPosts, setLoadingPosts] = useState(true);
+  const [postsError, setPostsError] = useState('');
+  const [draft, setDraft] = useState<DraftPost>({ ...emptyDraft });
 
-  const signOut = () => {
-    setPassword('');
-    onSignOut();
-  };
+  useEffect(() => {
+    let cancelled = false;
+    const loadPosts = async () => {
+      setLoadingPosts(true);
+      setPostsError('');
+      try {
+        const { data, error } = await supabase
+          .from('blog_posts')
+          .select('*')
+          .order('updated_at', { ascending: false });
+        if (error) throw error;
+        if (!cancelled) setPosts((data ?? []) as BlogPost[]);
+      } catch (err) {
+        if (!cancelled) {
+          setPostsError(err instanceof Error ? err.message : 'Failed to load posts');
+        }
+      } finally {
+        if (!cancelled) setLoadingPosts(false);
+      }
+    };
+    loadPosts();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
     <section className="section-pad relative py-24 pt-32 sm:py-32">
       <div className="container-narrow">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="font-display text-3xl font-bold">{t('admin.title')}</h1>
-          <button type="button" onClick={signOut} className="btn-ghost text-sm">
+          <button type="button" onClick={onSignOut} className="btn-ghost text-sm">
             {t('admin.signOut')}
           </button>
         </div>
@@ -221,18 +277,12 @@ function AdminDashboard({ onSignOut }: { onSignOut: () => void }) {
           ))}
         </div>
 
-        {!password && (
-          <PasswordGate onUnlock={setPassword} />
-        )}
-
-        {password && posts === null && (
-          <p className="mt-10 text-sm text-ink-300">{t('admin.loading')}</p>
-        )}
-
-        {password && posts !== null && tab === 'posts' && (
+        {tab === 'posts' && (
           <PostsTab
             password={password}
             posts={posts}
+            loading={loadingPosts}
+            error={postsError}
             setPosts={setPosts}
             onEdit={(p) => {
               setDraft({
@@ -252,99 +302,52 @@ function AdminDashboard({ onSignOut }: { onSignOut: () => void }) {
           />
         )}
 
-        {password && tab === 'editor' && draft && (
+        {tab === 'editor' && (
           <EditorTab
+            key={draft.id ?? 'new'}
             password={password}
             draft={draft}
             onSaved={(p) => {
-              setDraft(null);
+              setDraft({ ...emptyDraft });
               setTab('posts');
-              setPosts((prev) =>
-                prev ? [p, ...prev.filter((x) => x.id !== p.id)] : prev,
-              );
+              setPosts((prev) => [p, ...prev.filter((x) => x.id !== p.id)]);
             }}
             onCancel={() => {
-              setDraft(null);
+              setDraft({ ...emptyDraft });
               setTab('posts');
             }}
           />
         )}
 
-        {password && tab === 'analytics' && <AnalyticsTab password={password} />}
+        {tab === 'analytics' && <AnalyticsTab password={password} />}
       </div>
     </section>
-  );
-}
-
-function PasswordGate({ onUnlock }: { onUnlock: (pw: string) => void }) {
-  const { t } = useTranslation();
-  const [pw, setPw] = useState('');
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    setError('');
-    try {
-      const ok = await adminVerifyPassword(pw);
-      if (ok) onUnlock(pw);
-      else setError(t('admin.wrongPassword'));
-    } catch {
-      setError(t('admin.wrongPassword'));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <form onSubmit={submit} className="glass mt-8 max-w-sm rounded-3xl p-6">
-      <p className="text-sm text-ink-300">{t('admin.confirmToContinue')}</p>
-      <input
-        type="password"
-        value={pw}
-        onChange={(e) => setPw(e.target.value)}
-        placeholder={t('admin.password')}
-        className="mt-4 w-full rounded-2xl border border-surface/[0.06] bg-surface/[0.02] px-4 py-3 text-sm text-ink-100 outline-none transition-colors placeholder:text-ink-400 focus:border-electric-500/40"
-      />
-      {error && <p className="mt-2 text-xs text-crimson-400">{error}</p>}
-      <button type="submit" disabled={busy} className="btn-primary mt-4 w-full justify-center disabled:opacity-50">
-        {t('admin.unlock')}
-      </button>
-    </form>
   );
 }
 
 function PostsTab({
   password,
   posts,
+  loading,
+  error,
   setPosts,
   onEdit,
   onNew,
 }: {
   password: string;
   posts: BlogPost[];
-  setPosts: React.Dispatch<React.SetStateAction<BlogPost[] | null>>;
+  loading: boolean;
+  error: string;
+  setPosts: React.Dispatch<React.SetStateAction<BlogPost[]>>;
   onEdit: (p: BlogPost) => void;
   onNew: () => void;
 }) {
   const { t } = useTranslation();
 
-  const load = () => {
-    import('../lib/blog').then(async ({ supabase }) => {
-      const { data } = await supabase
-        .from('blog_posts')
-        .select('*')
-        .order('updated_at', { ascending: false });
-      setPosts((data ?? []) as BlogPost[]);
-    });
-  };
-  useEffect(load, []); // eslint-disable-line react-hooks/exhaustive-deps
-
   const remove = async (id: string) => {
     if (!window.confirm(t('admin.confirmDelete'))) return;
     await adminDeletePost(password, id);
-    setPosts((prev) => (prev ? prev.filter((p) => p.id !== id) : prev));
+    setPosts((prev) => prev.filter((p) => p.id !== id));
   };
 
   const togglePublish = async (p: BlogPost) => {
@@ -356,7 +359,7 @@ function PostsTab({
       lang: p.lang,
       published: !p.published,
     });
-    setPosts((prev) => (prev ? prev.map((x) => (x.id === updated.id ? updated : x)) : prev));
+    setPosts((prev) => prev.map((x) => (x.id === updated.id ? updated : x)));
   };
 
   return (
@@ -365,48 +368,59 @@ function PostsTab({
         <FilePlus2 size={16} /> {t('admin.newPost')}
       </button>
 
-      <div className="mt-6 space-y-3">
-        {posts.length === 0 && (
-          <p className="py-12 text-center text-sm text-ink-300">{t('admin.noPosts')}</p>
-        )}
-        {posts.map((p) => (
-          <div key={p.id} className="glass flex flex-wrap items-center gap-3 rounded-2xl p-4">
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-ink-100">{p.title}</p>
-              <p className="mt-0.5 text-xs text-ink-300">
-                /blog/{p.slug} · {p.lang.toUpperCase()} ·{' '}
-                {p.published ? t('admin.published') : t('admin.draft')} · {p.views} {t('admin.views')}
-              </p>
+      {loading && <p className="mt-8 text-sm text-ink-300">{t('admin.loading')}</p>}
+      {error && <p className="mt-6 text-sm text-crimson-400">{error}</p>}
+
+      {!loading && !error && (
+        <div className="mt-6 space-y-3">
+          {posts.length === 0 && (
+            <p className="py-12 text-center text-sm text-ink-300">{t('admin.noPosts')}</p>
+          )}
+          {posts.map((p) => (
+            <div key={p.id} className="glass flex flex-wrap items-center gap-3 rounded-2xl p-4">
+              <div className="min-w-0 flex-1">
+                <p
+                  className="truncate text-sm font-semibold text-ink-100"
+                  dir={p.lang === 'ar' ? 'rtl' : 'ltr'}
+                >
+                  {p.title}
+                </p>
+                <p className="mt-0.5 text-xs text-ink-300">
+                  /blog/{p.slug} · {p.lang.toUpperCase()} ·{' '}
+                  {p.published ? t('admin.published') : t('admin.draft')} · {p.views}{' '}
+                  {t('admin.views')}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => togglePublish(p)}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-all ${
+                  p.published
+                    ? 'bg-emerald-500/15 text-emerald-300'
+                    : 'bg-surface/[0.06] text-ink-200'
+                }`}
+              >
+                {p.published ? <Check size={12} /> : <Send size={12} />}
+                {p.published ? t('admin.unpublish') : t('admin.publish')}
+              </button>
+              <button
+                type="button"
+                onClick={() => onEdit(p)}
+                className="inline-flex items-center gap-1.5 rounded-full bg-surface/[0.06] px-3 py-1.5 text-xs font-medium text-ink-100 hover:bg-surface/[0.1]"
+              >
+                <Pencil size={12} /> {t('admin.edit')}
+              </button>
+              <button
+                type="button"
+                onClick={() => remove(p.id)}
+                className="inline-flex items-center gap-1.5 rounded-full bg-crimson-500/10 px-3 py-1.5 text-xs font-medium text-crimson-400 hover:bg-crimson-500/20"
+              >
+                <Trash2 size={12} /> {t('admin.delete')}
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => togglePublish(p)}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-all ${
-                p.published
-                  ? 'bg-emerald-500/15 text-emerald-300'
-                  : 'bg-surface/[0.06] text-ink-200'
-              }`}
-            >
-              {p.published ? <Check size={12} /> : <Send size={12} />}
-              {p.published ? t('admin.unpublish') : t('admin.publish')}
-            </button>
-            <button
-              type="button"
-              onClick={() => onEdit(p)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-surface/[0.06] px-3 py-1.5 text-xs font-medium text-ink-100 hover:bg-surface/[0.1]"
-            >
-              <Pencil size={12} /> {t('admin.edit')}
-            </button>
-            <button
-              type="button"
-              onClick={() => remove(p.id)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-crimson-500/10 px-3 py-1.5 text-xs font-medium text-crimson-400 hover:bg-crimson-500/20"
-            >
-              <Trash2 size={12} /> {t('admin.delete')}
-            </button>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -418,16 +432,48 @@ function EditorTab({
   onCancel,
 }: {
   password: string;
-  draft: typeof emptyDraft;
+  draft: DraftPost;
   onSaved: (p: BlogPost) => void;
   onCancel: () => void;
 }) {
   const { t } = useTranslation();
-  const [form, setForm] = useState(draft);
+  const [form, setForm] = useState<DraftPost>(draft);
+  const [preview, setPreview] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  const isRtl = form.lang === 'ar';
+
+  const insertFormat = (before: string, after = '', placeholder = '') => {
+    const el = textareaRef.current;
+    if (!el) return;
+    const start = el.selectionStart ?? form.content_md.length;
+    const end = el.selectionEnd ?? form.content_md.length;
+    const selected = form.content_md.slice(start, end) || placeholder;
+    const next =
+      form.content_md.slice(0, start) +
+      before +
+      selected +
+      after +
+      form.content_md.slice(end);
+    setForm((prev) => ({ ...prev, content_md: next }));
+    requestAnimationFrame(() => {
+      el.focus();
+      const cursor = start + before.length + selected.length + after.length;
+      el.setSelectionRange(cursor, cursor);
+    });
+  };
 
   const save = async (publish: boolean) => {
+    if (!form.title.trim()) {
+      setError(
+        form.lang === 'ar'
+          ? 'يرجى كتابة عنوان المقال أولاً.'
+          : 'Please enter a post title first.',
+      );
+      return;
+    }
     setBusy(true);
     setError('');
     try {
@@ -443,12 +489,41 @@ function EditorTab({
       onSaved(saved);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error');
+    } finally {
       setBusy(false);
     }
   };
 
   return (
     <div className="mt-8 space-y-5">
+      <div>
+        <label className="text-xs font-medium uppercase tracking-wider text-ink-300">
+          {t('admin.postLang')}
+        </label>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {(
+            [
+              ['ar', 'العربية (RTL)'],
+              ['en', 'English (LTR)'],
+              ['fr', 'Français (LTR)'],
+            ] as const
+          ).map(([code, label]) => (
+            <button
+              key={code}
+              type="button"
+              onClick={() => setForm({ ...form, lang: code })}
+              className={`rounded-full px-4 py-2 text-xs font-medium transition-all ${
+                form.lang === code
+                  ? 'bg-electric-500 text-white shadow-glow-sm'
+                  : 'border border-surface/10 bg-surface/[0.03] text-ink-200 hover:text-ink-100'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className="text-xs font-medium uppercase tracking-wider text-ink-300">
@@ -457,8 +532,9 @@ function EditorTab({
           <input
             value={form.title}
             onChange={(e) => setForm({ ...form, title: e.target.value })}
+            dir={isRtl ? 'rtl' : 'ltr'}
+            placeholder={isRtl ? 'اكتب عنوان المقال هنا…' : 'Article title…'}
             className="mt-2 w-full rounded-2xl border border-surface/[0.06] bg-surface/[0.02] px-4 py-3 text-sm text-ink-100 outline-none focus:border-electric-500/40"
-            dir="auto"
           />
         </div>
         <div>
@@ -476,45 +552,117 @@ function EditorTab({
       </div>
 
       <div>
-        <label className="text-xs font-medium uppercase tracking-wider text-ink-300">
-          {t('admin.postLang')}
-        </label>
-        <div className="mt-2 flex gap-2">
-          {(
-            [
-              ['en', 'English'],
-              ['fr', 'Français'],
-              ['ar', 'العربية'],
-            ] as const
-          ).map(([code, label]) => (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <label className="text-xs font-medium uppercase tracking-wider text-ink-300">
+            {t('admin.postContent')}
+          </label>
+          <div className="flex items-center gap-1 rounded-full border border-surface/10 bg-surface/[0.03] p-1">
             <button
-              key={code}
               type="button"
-              onClick={() => setForm({ ...form, lang: code })}
-              className={`rounded-full px-4 py-2 text-xs font-medium transition-all ${
-                form.lang === code
-                  ? 'bg-electric-500 text-white'
-                  : 'border border-surface/10 bg-surface/[0.03] text-ink-200'
+              onClick={() => setPreview(false)}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-all ${
+                !preview ? 'bg-electric-500 text-white' : 'text-ink-300 hover:text-ink-100'
               }`}
             >
-              {label}
+              <Pencil size={12} /> {isRtl ? 'كتابة' : 'Write'}
             </button>
-          ))}
+            <button
+              type="button"
+              onClick={() => setPreview(true)}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-all ${
+                preview ? 'bg-electric-500 text-white' : 'text-ink-300 hover:text-ink-100'
+              }`}
+            >
+              <Eye size={12} /> {isRtl ? 'معاينة' : 'Preview'}
+            </button>
+          </div>
         </div>
-      </div>
 
-      <div>
-        <label className="text-xs font-medium uppercase tracking-wider text-ink-300">
-          {t('admin.postContent')}
-        </label>
-        <textarea
-          value={form.content_md}
-          onChange={(e) => setForm({ ...form, content_md: e.target.value })}
-          rows={16}
-          dir="auto"
-          className="mt-2 w-full resize-y rounded-2xl border border-surface/[0.06] bg-surface/[0.02] px-4 py-3 font-mono text-sm leading-relaxed text-ink-100 outline-none focus:border-electric-500/40"
-          placeholder={'# Heading\n\nWrite in **Markdown**…'}
-        />
+        {!preview && (
+          <div className="mt-2 flex flex-wrap items-center gap-1 rounded-t-2xl border border-b-0 border-surface/[0.06] bg-surface/[0.04] px-3 py-2">
+            <ToolbarBtn
+              label="H2"
+              title="Heading"
+              onClick={() => insertFormat('\n## ', '\n', isRtl ? 'عنوان فرعي' : 'Heading')}
+            >
+              <Heading2 size={14} />
+            </ToolbarBtn>
+            <ToolbarBtn
+              label="Bold"
+              title="Bold"
+              onClick={() => insertFormat('**', '**', isRtl ? 'نص عريض' : 'bold text')}
+            >
+              <Bold size={14} />
+            </ToolbarBtn>
+            <ToolbarBtn
+              label="Italic"
+              title="Italic"
+              onClick={() => insertFormat('*', '*', isRtl ? 'نص مائل' : 'italic text')}
+            >
+              <Italic size={14} />
+            </ToolbarBtn>
+            <ToolbarBtn
+              label="Quote"
+              title="Quote"
+              onClick={() => insertFormat('\n> ', '\n', isRtl ? 'اقتباس' : 'Quote')}
+            >
+              <Quote size={14} />
+            </ToolbarBtn>
+            <ToolbarBtn
+              label="List"
+              title="Bullet List"
+              onClick={() => insertFormat('\n- ', '\n', isRtl ? 'عنصر' : 'List item')}
+            >
+              <List size={14} />
+            </ToolbarBtn>
+            <ToolbarBtn
+              label="Numbered"
+              title="Numbered List"
+              onClick={() => insertFormat('\n1. ', '\n', isRtl ? 'عنصر' : 'List item')}
+            >
+              <ListOrdered size={14} />
+            </ToolbarBtn>
+            <ToolbarBtn
+              label="Link"
+              title="Link"
+              onClick={() => insertFormat('[', '](https://)', isRtl ? 'نص الرابط' : 'link text')}
+            >
+              <LinkIcon size={14} />
+            </ToolbarBtn>
+          </div>
+        )}
+
+        {!preview ? (
+          <textarea
+            ref={textareaRef}
+            value={form.content_md}
+            onChange={(e) => setForm({ ...form, content_md: e.target.value })}
+            rows={16}
+            dir={isRtl ? 'rtl' : 'ltr'}
+            style={{ textAlign: isRtl ? 'right' : 'left' }}
+            className="w-full resize-y rounded-b-2xl border border-surface/[0.06] bg-surface/[0.02] px-4 py-3 text-base leading-relaxed text-ink-100 outline-none focus:border-electric-500/40"
+            placeholder={
+              isRtl
+                ? 'ابدأ الكتابة هنا… يمكنك استخدام أزرار التنسيق بالأعلى.'
+                : 'Start writing here… You can use the formatting buttons above.'
+            }
+          />
+        ) : (
+          <div
+            dir={isRtl ? 'rtl' : 'ltr'}
+            style={{ textAlign: isRtl ? 'right' : 'left' }}
+            className="mt-2 min-h-[24rem] rounded-2xl border border-surface/[0.06] bg-surface/[0.02] p-6"
+          >
+            {form.content_md.trim() ? (
+              <Markdown content={form.content_md} />
+            ) : (
+              <p className="text-sm text-ink-400">
+                {isRtl ? 'لا يوجد محتوى للمعاينة بعد.' : 'Nothing to preview yet.'}
+              </p>
+            )}
+          </div>
+        )}
+
         <p className="mt-2 text-xs text-ink-300">
           {t('admin.readingTime')}: {readingTimeMinutes(form.content_md)} {t('blog.readTime')}
         </p>
@@ -523,10 +671,20 @@ function EditorTab({
       {error && <p className="text-xs text-crimson-400">{error}</p>}
 
       <div className="flex flex-wrap gap-3">
-        <button type="button" disabled={busy} onClick={() => save(true)} className="btn-primary disabled:opacity-50">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => save(true)}
+          className="btn-primary disabled:opacity-50"
+        >
           <Check size={16} /> {t('admin.savePublish')}
         </button>
-        <button type="button" disabled={busy} onClick={() => save(false)} className="btn-ghost disabled:opacity-50">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => save(false)}
+          className="btn-ghost disabled:opacity-50"
+        >
           {t('admin.saveDraft')}
         </button>
         <button type="button" onClick={onCancel} className="btn-ghost">
@@ -534,6 +692,30 @@ function EditorTab({
         </button>
       </div>
     </div>
+  );
+}
+
+function ToolbarBtn({
+  children,
+  label,
+  title,
+  onClick,
+}: {
+  children: React.ReactNode;
+  label: string;
+  title: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={title}
+      aria-label={label}
+      className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-200 transition-colors hover:bg-surface/[0.08] hover:text-ink-100"
+    >
+      {children}
+    </button>
   );
 }
 
@@ -552,7 +734,7 @@ function AnalyticsTab({ password }: { password: string }) {
   if (!data) return <p className="mt-8 text-sm text-ink-300">{t('admin.loading')}</p>;
 
   const maxDaily = Math.max(1, ...data.dailyVisits.map((d) => d.count));
-  const topPosts = [...data.posts].sort((a, b) => b.views - a.views).slice(0, 5);
+  const topPosts = [...(data.posts ?? [])].sort((a, b) => b.views - a.views).slice(0, 5);
 
   return (
     <div className="mt-8 space-y-8">
@@ -588,7 +770,10 @@ function AnalyticsTab({ password }: { password: string }) {
           {topPosts.map((p, i) => (
             <div key={p.id} className="flex items-center gap-3">
               <span className="w-5 text-center font-mono text-xs text-ink-300">{i + 1}</span>
-              <Link to={`/blog/${p.slug}`} className="min-w-0 flex-1 truncate text-sm text-ink-100 hover:text-electric-300">
+              <Link
+                to={`/blog/${p.slug}`}
+                className="min-w-0 flex-1 truncate text-sm text-ink-100 hover:text-electric-300"
+              >
                 {p.title}
               </Link>
               <span className="font-mono text-xs text-electric-300">{p.views}</span>
