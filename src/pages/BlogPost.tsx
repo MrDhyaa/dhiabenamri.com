@@ -8,21 +8,27 @@ import {
   Languages,
   MessageSquare,
   Share2,
-  Star,
+  User,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Reveal from '../components/Reveal';
 import Markdown from '../components/Markdown';
 import {
   addPostComment,
+  clapPost,
   fetchPostBySlug,
   fetchPostComments,
   fetchPublishedPosts,
-  ratePost,
   readingTimeMinutes,
   type BlogComment,
   type BlogPost,
 } from '../lib/blog';
+
+const AUTHOR_NAME: Record<'ar' | 'en' | 'fr', string> = {
+  ar: 'أنور ضياء الدين',
+  en: "Anouar Dia'a Eddine",
+  fr: "Anouar Dia'a Eddine",
+};
 
 const LANG_LABEL: Record<string, string> = {
   ar: 'العربية',
@@ -32,10 +38,9 @@ const LANG_LABEL: Record<string, string> = {
 
 const UI_COPY = {
   ar: {
-    rateTitle: 'قيّم هذا المقال',
-    ratedThanks: 'شكراً لتقييمك!',
-    ratingsLabel: 'تقييم',
-    noRatings: 'كن أول من يقيّم',
+    byLabel: 'بقلم:',
+    clapLabel: 'تصفيق',
+    clappedThanks: 'شكراً لإعجابك!',
     share: 'مشاركة',
     copied: 'تم نسخ الرابط!',
     commentsTitle: 'التعليقات',
@@ -47,10 +52,9 @@ const UI_COPY = {
     commentError: 'تعذر إرسال التعليق، يرجى المحاولة مجدداً.',
   },
   en: {
-    rateTitle: 'Rate this article',
-    ratedThanks: 'Thanks for rating!',
-    ratingsLabel: 'ratings',
-    noRatings: 'Be the first to rate',
+    byLabel: 'By',
+    clapLabel: 'Clap',
+    clappedThanks: 'Thanks for clapping!',
     share: 'Share',
     copied: 'Link copied!',
     commentsTitle: 'Comments',
@@ -62,10 +66,9 @@ const UI_COPY = {
     commentError: 'Could not post comment. Please try again.',
   },
   fr: {
-    rateTitle: 'Évaluez cet article',
-    ratedThanks: 'Merci pour votre avis !',
-    ratingsLabel: 'avis',
-    noRatings: 'Soyez le premier à noter',
+    byLabel: 'Par',
+    clapLabel: 'Applaudir',
+    clappedThanks: 'Merci !',
     share: 'Partager',
     copied: 'Lien copié !',
     commentsTitle: 'Commentaires',
@@ -89,12 +92,10 @@ export default function BlogPost() {
     next: null,
   });
 
-  // Rating & share state
-  const [ratingSum, setRatingSum] = useState(0);
-  const [ratingCount, setRatingCount] = useState(0);
-  const [userRating, setUserRating] = useState<number>(0);
-  const [hoverRating, setHoverRating] = useState<number>(0);
-  const [ratingBusy, setRatingBusy] = useState(false);
+  // Clap & share state
+  const [claps, setClaps] = useState(0);
+  const [hasClapped, setHasClapped] = useState(false);
+  const [clapBusy, setClapBusy] = useState(false);
   const [copied, setCopied] = useState(false);
 
   // Comments state
@@ -116,10 +117,8 @@ export default function BlogPost() {
         if (!p) {
           setNotFound(true);
         } else {
-          setRatingSum(p.rating_sum ?? 0);
-          setRatingCount(p.rating_count ?? 0);
-          const stored = Number(localStorage.getItem(`rated_post_${p.slug}`) || '0');
-          setUserRating(stored);
+          setClaps(p.claps ?? 0);
+          setHasClapped(localStorage.getItem(`clapped_post_${p.slug}`) === '1');
 
           const idx = all.findIndex((x) => x.id === p.id);
           setNeighbors({
@@ -171,26 +170,19 @@ export default function BlogPost() {
 
   const rtl = post?.lang === 'ar';
   const copy = UI_COPY[post?.lang ?? 'en'];
-  const avgRating = ratingCount > 0 ? (ratingSum / ratingCount).toFixed(1) : null;
 
-  const handleRate = async (stars: number) => {
-    if (!post || userRating > 0 || ratingBusy) return;
-    setRatingBusy(true);
+  const handleClap = async () => {
+    if (!post || hasClapped || clapBusy) return;
+    setClapBusy(true);
     try {
-      const res = await ratePost(post.slug, stars);
-      if (res) {
-        setRatingSum(res.rating_sum);
-        setRatingCount(res.rating_count);
-      } else {
-        setRatingSum((s) => s + stars);
-        setRatingCount((c) => c + 1);
-      }
-      setUserRating(stars);
-      localStorage.setItem(`rated_post_${post.slug}`, String(stars));
+      const updated = await clapPost(post.slug);
+      setClaps(updated || claps + 1);
+      setHasClapped(true);
+      localStorage.setItem(`clapped_post_${post.slug}`, '1');
     } catch {
       // ignore silently
     } finally {
-      setRatingBusy(false);
+      setClapBusy(false);
     }
   };
 
@@ -268,6 +260,11 @@ export default function BlogPost() {
                   <Languages size={11} />
                   {LANG_LABEL[post.lang]}
                 </span>
+                <span className="inline-flex items-center gap-1.5 font-medium text-ink-100">
+                  <User size={11} />
+                  {copy.byLabel} {AUTHOR_NAME[post.lang]}
+                </span>
+                <span aria-hidden="true">·</span>
                 <span>{dateLabel}</span>
                 <span aria-hidden="true">·</span>
                 <span className="inline-flex items-center gap-1.5">
@@ -283,42 +280,28 @@ export default function BlogPost() {
               </div>
             </Reveal>
 
-            {/* Rating & Share Bar */}
+            {/* Clap & Share Bar */}
             <Reveal delay={0.18}>
               <div className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-surface/[0.08] bg-surface/[0.02] px-5 py-4">
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className="text-xs font-medium text-ink-200">
-                    {userRating > 0 ? copy.ratedThanks : copy.rateTitle}
-                  </span>
-                  <div className="flex items-center gap-1">
-                    {[1, 2, 3, 4, 5].map((n) => {
-                      const active = (hoverRating || userRating) >= n;
-                      return (
-                        <button
-                          key={n}
-                          type="button"
-                          disabled={userRating > 0 || ratingBusy}
-                          onMouseEnter={() => userRating === 0 && setHoverRating(n)}
-                          onMouseLeave={() => setHoverRating(0)}
-                          onClick={() => handleRate(n)}
-                          className="p-0.5 transition-transform hover:scale-110 disabled:cursor-default disabled:hover:scale-100"
-                          aria-label={`${n} stars`}
-                        >
-                          <Star
-                            size={18}
-                            className={
-                              active
-                                ? 'fill-amber-400 text-amber-400'
-                                : 'text-ink-400 hover:text-amber-300'
-                            }
-                          />
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <span className="text-xs text-ink-300">
-                    {avgRating ? `${avgRating} (${ratingCount} ${copy.ratingsLabel})` : copy.noRatings}
-                  </span>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    disabled={hasClapped || clapBusy}
+                    onClick={handleClap}
+                    className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium transition-all ${
+                      hasClapped
+                        ? 'border-electric-500/40 bg-electric-500/15 text-electric-300'
+                        : 'border-surface/10 bg-surface/[0.04] text-ink-100 hover:border-electric-500/40 hover:text-electric-300 active:scale-95'
+                    }`}
+                  >
+                    <span className="text-base leading-none" aria-hidden="true">
+                      👏
+                    </span>
+                    <span>{hasClapped ? copy.clappedThanks : copy.clapLabel}</span>
+                    <span className="rounded-full bg-surface/[0.08] px-2 py-0.5 font-mono text-[11px]">
+                      {claps}
+                    </span>
+                  </button>
                 </div>
 
                 <button
