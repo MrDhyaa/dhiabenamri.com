@@ -15,6 +15,7 @@ import {
   List,
   ListOrdered,
   Lock,
+  MessageSquare,
   Pencil,
   Quote,
   Send,
@@ -23,19 +24,22 @@ import {
 } from 'lucide-react';
 import Markdown from '../components/Markdown';
 import {
+  adminDeleteComment,
   adminDeletePost,
   adminIsConfigured,
+  adminListComments,
   adminSetupPassword,
   adminUpsertPost,
   adminVerifyPassword,
   fetchAnalytics,
   readingTimeMinutes,
   supabase,
+  type AdminComment,
   type AnalyticsData,
   type BlogPost,
 } from '../lib/blog';
 
-type Tab = 'posts' | 'editor' | 'analytics';
+type Tab = 'posts' | 'editor' | 'analytics' | 'comments';
 
 interface DraftPost {
   id?: string;
@@ -210,7 +214,7 @@ function AdminDashboard({
   password: string;
   onSignOut: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [tab, setTab] = useState<Tab>('posts');
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [loadingPosts, setLoadingPosts] = useState(true);
@@ -243,6 +247,8 @@ function AdminDashboard({
     };
   }, []);
 
+  const commentsLabel = i18n.language === 'ar' ? 'التعليقات' : i18n.language === 'fr' ? 'Commentaires' : 'Comments';
+
   return (
     <section className="section-pad relative py-24 pt-32 sm:py-32">
       <div className="container-narrow">
@@ -259,6 +265,7 @@ function AdminDashboard({
               ['posts', t('admin.tabPosts'), <List key="l" size={15} />],
               ['editor', t('admin.tabEditor'), <Pencil key="p" size={15} />],
               ['analytics', t('admin.tabAnalytics'), <BarChart3 key="b" size={15} />],
+              ['comments', commentsLabel, <MessageSquare key="c" size={15} />],
             ] as [Tab, string, React.ReactNode][]
           ).map(([key, label, icon]) => (
             <button
@@ -320,6 +327,7 @@ function AdminDashboard({
         )}
 
         {tab === 'analytics' && <AnalyticsTab password={password} />}
+        {tab === 'comments' && <CommentsTab password={password} />}
       </div>
     </section>
   );
@@ -781,6 +789,58 @@ function AnalyticsTab({ password }: { password: string }) {
           ))}
         </div>
       </div>
+    </div>
+  );
+}
+
+function CommentsTab({ password }: { password: string }) {
+  const { t, i18n } = useTranslation();
+  const [comments, setComments] = useState<AdminComment[] | null>(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    adminListComments(password)
+      .then(setComments)
+      .catch((err) => setError(err instanceof Error ? err.message : 'Error'));
+  }, [password]);
+
+  const remove = async (id: string) => {
+    await adminDeleteComment(password, id);
+    setComments((prev) => (prev ? prev.filter((c) => c.id !== id) : prev));
+  };
+
+  if (error) return <p className="mt-8 text-sm text-crimson-400">{error}</p>;
+  if (!comments) return <p className="mt-8 text-sm text-ink-300">{t('admin.loading')}</p>;
+
+  const emptyText =
+    i18n.language === 'ar' ? 'لا توجد تعليقات بعد.' : 'No comments yet.';
+
+  return (
+    <div className="mt-8 space-y-3">
+      {comments.length === 0 && (
+        <p className="py-12 text-center text-sm text-ink-300">{emptyText}</p>
+      )}
+      {comments.map((c) => (
+        <div key={c.id} className="glass flex flex-wrap items-start justify-between gap-3 rounded-2xl p-4">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="font-semibold text-ink-100">{c.author_name}</span>
+              <span className="text-ink-400">·</span>
+              <Link to={`/blog/${c.post_slug}`} className="text-electric-300 hover:underline">
+                {c.post_title}
+              </Link>
+            </div>
+            <p className="mt-2 whitespace-pre-wrap text-sm text-ink-200">{c.content}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => remove(c.id)}
+            className="inline-flex items-center gap-1.5 rounded-full bg-crimson-500/10 px-3 py-1.5 text-xs font-medium text-crimson-400 hover:bg-crimson-500/20"
+          >
+            <Trash2 size={12} /> {t('admin.delete')}
+          </button>
+        </div>
+      ))}
     </div>
   );
 }
