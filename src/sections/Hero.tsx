@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -8,6 +9,7 @@ import {
   Facebook,
   Twitter,
   PenLine,
+  ArrowDown,
   ArrowUpRight,
   Mail,
   Palette,
@@ -16,6 +18,7 @@ import {
 } from 'lucide-react';
 
 import MagneticButton from '../components/MagneticButton';
+import { fetchPublishedPosts, type BlogPost } from '../lib/blog';
 
 const socials = [
   { Icon: Github, href: 'https://github.com/mrdhyaa', label: 'GitHub' },
@@ -38,12 +41,29 @@ const professions = [
 ];
 
 export default function Hero() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const [latestPost, setLatestPost] = useState<BlogPost | null>(null);
+
+  useEffect(() => {
+    fetchPublishedPosts()
+      .then((list) => {
+        if (list.length > 0) setLatestPost(list[0]);
+      })
+      .catch(() => {});
+  }, []);
+
+  const uiLang = (i18n.language?.slice(0, 2) as 'ar' | 'en' | 'fr') || 'en';
+  const dockCopy =
+    uiLang === 'ar'
+      ? { newTag: 'جديد المدونة', readAll: 'تصفح تدويناتي', explore: 'استكشف الأعمال' }
+      : uiLang === 'fr'
+        ? { newTag: 'Nouveau', readAll: 'Lire le blog', explore: 'Explorer' }
+        : { newTag: 'Latest Post', readAll: 'Read my blog', explore: 'Explore work' };
 
   return (
     <section
       id="home"
-      className="relative flex min-h-[100svh] items-center justify-center overflow-hidden pt-20"
+      className="relative flex min-h-[88svh] items-center justify-center overflow-hidden pb-14 pt-28"
     >
       {/* ambient glow */}
       <div className="pointer-events-none absolute inset-0 -z-10">
@@ -173,24 +193,41 @@ whileHover={{
           </MagneticButton>
         </motion.div>
 
-        {/* scroll hint — elegant floating mouse with soft glow */}
+        {/* Merged interactive dock: Latest Blog Post + Smooth Scroll */}
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1, duration: 0.6 }}
-          className="scroll-indicator mt-10 flex flex-col items-center gap-3"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.75, duration: 0.5 }}
+          className="mt-10 inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-surface/10 bg-surface/[0.03] p-1.5 backdrop-blur-md shadow-soft-lg"
         >
-          <div className="relative">
-            <div className="absolute -inset-3 rounded-full bg-electric-500/20 blur-xl animate-pulse-glow" />
-            <div className="scroll-indicator__mouse relative flex h-8 w-5 items-start justify-center rounded-full border-2 border-ink-300/60 bg-surface/[0.02] backdrop-blur-sm" />
-          </div>
+          <Link
+            to={latestPost ? `/blog/${latestPost.slug}` : '/blog'}
+            className="group inline-flex max-w-[260px] items-center gap-2 rounded-full bg-electric-500/15 px-4 py-1.5 text-xs font-medium text-electric-300 transition-all hover:bg-electric-500/25 sm:max-w-xs"
+          >
+            <span className="h-2 w-2 shrink-0 rounded-full bg-electric-400 animate-pulse" />
+            <span className="shrink-0 font-semibold">{dockCopy.newTag}:</span>
+            <span className="truncate text-ink-100 group-hover:text-white">
+              {latestPost ? latestPost.title : dockCopy.readAll}
+            </span>
+            <ArrowUpRight size={13} className="shrink-0 rtl-flip transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </Link>
+
+          <span className="hidden h-4 w-px bg-surface/10 sm:inline-block" aria-hidden="true" />
+
           <button
-  type="button"
-  onClick={() => window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })}
-  className="text-xs font-medium text-ink-400 transition-colors hover:text-ink-200"
->
-  {t('hero.scrollText')}
-</button>
+            type="button"
+            onClick={() => window.scrollTo({ top: window.innerHeight * 0.85, behavior: 'smooth' })}
+            className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium text-ink-300 transition-colors hover:bg-surface/[0.06] hover:text-ink-100"
+          >
+            <span>{dockCopy.explore}</span>
+            <motion.span
+              animate={{ y: [0, 3, 0] }}
+              transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+              className="inline-flex"
+            >
+              <ArrowDown size={13} />
+            </motion.span>
+          </button>
         </motion.div>
       </div>
     </section>
