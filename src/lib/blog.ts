@@ -235,3 +235,83 @@ export function readingTimeMinutes(markdown: string): number {
   const words = markdown.trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 200));
 }
+
+export interface DbProject {
+  id: string;
+  slug: string;
+  category_key: 'web' | 'editorial' | 'brand' | 'marketing';
+  title_ar: string;
+  title_en: string;
+  title_fr: string;
+  description_ar: string;
+  description_en: string;
+  description_fr: string;
+  tags: string[];
+  image: string;
+  link: string;
+  year: string;
+  client: string;
+  published: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export async function fetchPublishedProjects(): Promise<DbProject[]> {
+  const { data, error } = await supabase
+    .from('portfolio_projects')
+    .select('*')
+    .eq('published', true)
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as DbProject[];
+}
+
+export async function adminUpsertProject(
+  password: string,
+  proj: {
+    id?: string;
+    slug: string;
+    category_key: string;
+    title_ar: string;
+    title_en: string;
+    title_fr: string;
+    description_ar: string;
+    description_en: string;
+    description_fr: string;
+    tags: string[];
+    image: string;
+    link: string;
+    year: string;
+    client: string;
+    published: boolean;
+  },
+): Promise<DbProject> {
+  const { data, error } = await supabase.rpc('admin_upsert_project', {
+    p_password: password,
+    p_id: proj.id ?? null,
+    p_slug: proj.slug,
+    p_category_key: proj.category_key,
+    p_title_ar: proj.title_ar,
+    p_title_en: proj.title_en,
+    p_title_fr: proj.title_fr,
+    p_description_ar: proj.description_ar,
+    p_description_en: proj.description_en,
+    p_description_fr: proj.description_fr,
+    p_tags: proj.tags,
+    p_image: proj.image,
+    p_link: proj.link,
+    p_year: proj.year,
+    p_client: proj.client,
+    p_published: proj.published,
+  });
+  if (error) throw error;
+  return data as DbProject;
+}
+
+export async function adminDeleteProject(password: string, id: string): Promise<void> {
+  const { error } = await supabase.rpc('admin_delete_project', {
+    p_password: password,
+    p_id: id,
+  });
+  if (error) throw error;
+}
